@@ -27,8 +27,9 @@ use Illuminate\Support\Facades\Date;
  * @property list<array{float, float}> $eyes
  * @property array{float, float}|null $mouth
  * @property string $source
+ * @property array<string, array{name?: string, full_name?: string}>|null $translations
  */
-#[Fillable(['date', 'name', 'full_name', 'theme', 'map', 'colors', 'rotations', 'eyes', 'mouth', 'source'])]
+#[Fillable(['date', 'name', 'full_name', 'theme', 'map', 'colors', 'rotations', 'eyes', 'mouth', 'source', 'translations'])]
 class DailyPuzzle extends Model
 {
     public const SOURCE_AGENT = 'agent';
@@ -104,6 +105,7 @@ class DailyPuzzle extends Model
             'eyes' => $design->eyes,
             'mouth' => $design->mouth,
             'source' => $source,
+            'translations' => $design->translations ?: null,
         ];
     }
 
@@ -116,6 +118,21 @@ class DailyPuzzle extends Model
     }
 
     /**
+     * The name in a language; Dutch when this puzzle has no translation for it.
+     *
+     * @return array{name: string, fullName: string}
+     */
+    public function namesIn(string $locale): array
+    {
+        $name = $this->translations[$locale]['name'] ?? null;
+        $fullName = $this->translations[$locale]['full_name'] ?? null;
+
+        return filled($name) && filled($fullName)
+            ? ['name' => $name, 'fullName' => $fullName]
+            : ['name' => $this->name, 'fullName' => $this->full_name];
+    }
+
+    /**
      * The puzzle as the game expects it: see the Puzzle type in resources/js/lib/blokpuzzel/types.ts.
      *
      * @return array<string, mixed>
@@ -125,8 +142,7 @@ class DailyPuzzle extends Model
         return [
             'id' => $this->gameId(),
             'date' => $this->date->toDateString(),
-            'name' => $this->name,
-            'fullName' => $this->full_name,
+            ...$this->namesIn(app()->getLocale()),
             'theme' => $this->theme->value,
             'map' => $this->map,
             'colors' => $this->colors,
@@ -149,6 +165,7 @@ class DailyPuzzle extends Model
             'rotations' => 'array',
             'eyes' => 'array',
             'mouth' => 'array',
+            'translations' => 'array',
         ];
     }
 }

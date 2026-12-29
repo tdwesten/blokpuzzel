@@ -24,6 +24,7 @@ class PushSubscriptionController extends Controller
                 'public_key' => $request->validated('keys.p256dh'),
                 'auth_token' => $request->validated('keys.auth'),
                 'player_id' => $player?->id,
+                'locale' => app()->getLocale(),
             ],
         );
         $subscription->touch();

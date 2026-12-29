@@ -1,6 +1,6 @@
 {{-- Stands on its own: it also has to work when the build or the database does not. --}}
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="{{ app()->getLocale() }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -21,6 +21,6 @@
         <h1>@yield('title')</h1>
         <p>@yield('message')</p>
         {{-- Inertia shows an error in a frame, so leave that. --}}
-        <a href="@yield('href', '/')" target="_top">@yield('action', 'Naar het begin')</a>
+        <a href="@yield('href', '/')" target="_top">@yield('action', __('errors.home'))</a>
     </body>
 </html>

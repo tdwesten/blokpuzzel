@@ -73,11 +73,9 @@ class AddPlayerRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => $this->routeIs('family.players.add')
-                ? 'Vul een voornaam in.'
-                : 'Vul je voornaam in, dan kun je verder.',
-            'name.max' => 'Een naam heeft hooguit 20 letters.',
-            'color.*' => 'Deze kleur is net gekozen. Kies een andere.',
+            'name.required' => __($this->routeIs('family.players.add') ? 'family.other_name_required' : 'family.name_required'),
+            'name.max' => __('family.name_max'),
+            'color.*' => __('family.color_taken'),
         ];
     }
 
@@ -87,14 +85,14 @@ class AddPlayerRequest extends FormRequest
             ->contains(fn (Player $player) => mb_strtolower($player->name) === mb_strtolower(trim($value)));
 
         if ($taken) {
-            $fail("Jullie hebben al een {$value}. Zet er een letter achter, zoals {$value} J.");
+            $fail(__('family.name_taken', ['name' => $value]));
         }
     }
 
     private function thereIsRoom(string $attribute, string $value, Closure $fail): void
     {
         if ($this->family()->isFull()) {
-            $fail('Jullie huis is vol. Er passen zes blokjes in.');
+            $fail(__('family.house_full'));
         }
     }
 }

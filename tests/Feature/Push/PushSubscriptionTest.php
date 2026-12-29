@@ -43,6 +43,15 @@ class PushSubscriptionTest extends TestCase
         $this->assertSame($player->id, PushSubscription::query()->sole()->player_id);
     }
 
+    public function test_the_language_is_taken_from_the_browser_at_every_registration(): void
+    {
+        $this->withHeader('Accept-Language', 'fr-BE')->postJson(route('push.store'), $this->subscription());
+        $this->assertSame('fr', PushSubscription::query()->sole()->locale);
+
+        $this->withHeader('Accept-Language', 'de')->postJson(route('push.store'), $this->subscription());
+        $this->assertSame('de', PushSubscription::query()->sole()->locale);
+    }
+
     public function test_a_deleted_player_leaves_a_guest_subscription(): void
     {
         $player = Player::factory()->create();

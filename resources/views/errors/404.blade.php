@@ -1,4 +1,4 @@
 @extends('errors.layout')
 
-@section('title', 'Deze pagina bestaat niet')
-@section('message', 'Had je een link? Kijk of je hem helemaal hebt overgenomen.')
+@section('title', __('errors.404.title'))
+@section('message', __('errors.404.message'))

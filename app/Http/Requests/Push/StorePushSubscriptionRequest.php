@@ -16,7 +16,7 @@ class StorePushSubscriptionRequest extends FormRequest
         return [
             'endpoint' => ['bail', 'required', 'string', 'max:'.PushEndpoint::MAX_LENGTH, function (string $attribute, string $value, Closure $fail): void {
                 if (! PushEndpoint::isAllowed($value)) {
-                    $fail('Dit adres voor meldingen kennen we niet.');
+                    $fail(__('push.unknown_address'));
                 }
             }],
             // A point on the P-256 curve and a secret of 16 bytes.
@@ -31,7 +31,7 @@ class StorePushSubscriptionRequest extends FormRequest
             $decoded = base64_decode(strtr($value, '-_', '+/'), true);
 
             if ($decoded === false || strlen($decoded) !== $length) {
-                $fail('De sleutel voor meldingen klopt niet.');
+                $fail(__('push.wrong_key'));
             }
         };
     }

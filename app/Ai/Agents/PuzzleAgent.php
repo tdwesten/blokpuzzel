@@ -4,6 +4,7 @@ namespace App\Ai\Agents;
 
 use App\Enums\BlockColor;
 use App\Enums\PuzzleTheme;
+use App\Puzzles\FigureNames;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Ai\Attributes\MaxTokens;
 use Laravel\Ai\Attributes\Timeout;
@@ -54,6 +55,10 @@ class PuzzleAgent implements Agent, HasProviderOptions, HasStructuredOutput
             {$colors}
 
             The name is one Dutch noun with a capital, such as Kat, with its correct article: "de" or "het".
+            Also give the name of the figure in English (en, British), French (fr), Spanish (es, Spain) and German (de), under translations.
+            - name: the bare noun with a capital, such as Cat, Chat, Gato, Katze.
+            - full_name: the same noun with its definite article in the nominative, written as inside a sentence: "the cat", "le chat", "el gato", "die Katze". German nouns keep their capital.
+            Use everyday words a child of five knows.
             Check your grid against these rules before you answer.
             PROMPT;
     }
@@ -65,9 +70,18 @@ class PuzzleAgent implements Agent, HasProviderOptions, HasStructuredOutput
             'y' => $schema->number()->required(),
         ]);
 
+        $translation = fn () => $schema->object([
+            'name' => $schema->string()->required(),
+            'full_name' => $schema->string()->required(),
+        ])->required();
+
         return [
             'name' => $schema->string()->required(),
             'article' => $schema->string()->enum(['de', 'het'])->required(),
+            'translations' => $schema->object(array_combine(
+                FigureNames::LANGUAGES,
+                array_map(fn () => $translation(), FigureNames::LANGUAGES),
+            ))->required(),
             'background' => $schema->string()->enum(array_column(PuzzleTheme::cases(), 'value'))->required(),
             'rows' => $schema->array()->items($schema->string())->required(),
             'pieces' => $schema->array()->items($schema->object([

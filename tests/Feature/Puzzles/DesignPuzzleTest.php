@@ -4,6 +4,7 @@ namespace Tests\Feature\Puzzles;
 
 use App\Ai\Agents\PuzzleAgent;
 use App\Models\DailyPuzzle;
+use App\Puzzles\FigureNames;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Date;
 use Laravel\Ai\Prompts\AgentPrompt;
@@ -33,6 +34,7 @@ class DesignPuzzleTest extends TestCase
         $this->assertSame('de slak', $puzzle->full_name);
         $this->assertSame(['orange', 'yellow', 'pink', 'white'], $puzzle->colors);
         $this->assertSame(DailyPuzzle::SOURCE_AGENT, $puzzle->source);
+        $this->assertSame(FigureNames::for('Slak'), $puzzle->translations);
     }
 
     public function test_it_does_nothing_when_there_already_is_a_puzzle(): void
@@ -55,6 +57,18 @@ class DesignPuzzleTest extends TestCase
         $this->artisan('puzzles:design')->assertSuccessful();
 
         PuzzleAgent::assertPrompted(fn (AgentPrompt $prompt) => str_contains($prompt->prompt, 'Piece A is not one connected shape'));
+        $this->assertDatabaseCount('daily_puzzles', 1);
+    }
+
+    public function test_the_agent_hears_that_a_translation_is_missing(): void
+    {
+        $incomplete = $this->snail();
+        unset($incomplete['translations']['de']);
+        PuzzleAgent::fake([$incomplete, $this->snail()]);
+
+        $this->artisan('puzzles:design')->assertSuccessful();
+
+        PuzzleAgent::assertPrompted(fn (AgentPrompt $prompt) => str_contains($prompt->prompt, 'The translation "de" needs'));
         $this->assertDatabaseCount('daily_puzzles', 1);
     }
 
@@ -99,6 +113,7 @@ class DesignPuzzleTest extends TestCase
         return [
             'name' => 'Slak',
             'article' => 'de',
+            'translations' => FigureNames::for('Slak'),
             'background' => 'meadow',
             'rows' => ['.AAB..', 'AABB.D', 'ACCB.D', 'CCDDDD'],
             'pieces' => [

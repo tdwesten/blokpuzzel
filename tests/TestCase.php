@@ -13,6 +13,8 @@ abstract class TestCase extends BaseTestCase
 
         // The pages are built separately; no test depends on the compiled assets.
         $this->withoutVite();
+        // Test requests ask for English by themselves; the app is Dutch.
+        $this->withHeader('Accept-Language', 'nl');
     }
 
     protected function skipUnlessFortifyHas(string $feature, ?string $message = null): void

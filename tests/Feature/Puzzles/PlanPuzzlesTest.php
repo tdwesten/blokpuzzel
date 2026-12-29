@@ -4,6 +4,7 @@ namespace Tests\Feature\Puzzles;
 
 use App\Ai\Agents\PuzzleAgent;
 use App\Models\DailyPuzzle;
+use App\Puzzles\FigureNames;
 use App\Puzzles\PuzzleGenerator;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
@@ -207,6 +208,7 @@ class PlanPuzzlesTest extends TestCase
         $html = (string) Storage::disk('local')->get($files[0]);
         $this->assertStringContainsString('2 of 3 puzzles made.', $html);
         $this->assertStringContainsString('Slak (de slak)', $html);
+        $this->assertStringContainsString('es: Caracol, el caracol', $html);
         $this->assertStringContainsString('attempts: 1', $html);
         $this->assertStringContainsString('attempts: 2', $html);
         $this->assertStringContainsString('attempts: 3', $html);
@@ -290,6 +292,7 @@ class PlanPuzzlesTest extends TestCase
         return [
             'name' => $name,
             'article' => 'de',
+            'translations' => FigureNames::for('Slak'),
             'background' => 'meadow',
             'rows' => ['.AAB..', 'AABB.D', 'ACCB.D', 'CCDDDD'],
             'pieces' => [

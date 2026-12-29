@@ -59,11 +59,8 @@ class JoinController extends Controller
         $day = "family-code:day:{$request->ip()}";
 
         // With "wait_long" the screen does not offer to try again in a minute.
-        $tooManyToday = ValidationException::withMessages([
-            'wait' => 'Dat was heel vaak mis. Probeer het over een dag weer.',
-            'wait_long' => 'Dat was heel vaak mis. Probeer het over een dag weer.',
-        ]);
-        $tooManyNow = ValidationException::withMessages(['wait' => 'Dat was vaak mis. Over een minuut mag je weer.']);
+        $tooManyToday = ValidationException::withMessages(['wait' => __('family.wait_day'), 'wait_long' => __('family.wait_day')]);
+        $tooManyNow = ValidationException::withMessages(['wait' => __('family.wait_minute')]);
 
         if (RateLimiter::tooManyAttempts($day, self::PER_DAY)) {
             throw $tooManyToday;
@@ -85,7 +82,7 @@ class JoinController extends Controller
         $family = Family::query()->where('code', strtoupper($code))->first();
 
         if (! $family) {
-            throw ValidationException::withMessages(['code' => 'Deze code klopt niet']);
+            throw ValidationException::withMessages(['code' => __('family.wrong_code')]);
         }
 
         // Only wrong codes count.

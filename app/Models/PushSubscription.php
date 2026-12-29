@@ -13,9 +13,10 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $public_key
  * @property string $auth_token
  * @property int|null $player_id
+ * @property string $locale The language of the device when it last registered.
  * @property string|null $last_notified_on The day (YYYY-MM-DD) of the last notification.
  */
-#[Fillable(['endpoint', 'public_key', 'auth_token', 'player_id'])]
+#[Fillable(['endpoint', 'public_key', 'auth_token', 'player_id', 'locale'])]
 class PushSubscription extends Model
 {
     /** A phone, a tablet, a computer and some room to spare. */

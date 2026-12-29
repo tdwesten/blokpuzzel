@@ -29,11 +29,11 @@ class StartFamilyRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Vul je voornaam in, dan kun je verder.',
-            'name.max' => 'Een naam heeft hooguit 20 letters.',
-            'family_name.required' => 'Vul een naam voor je familie in, dan kun je verder.',
-            'family_name.max' => 'Een familienaam heeft hooguit 30 letters.',
-            'color.*' => 'Kies een blokje, dan kun je verder.',
+            'name.required' => __('family.name_required'),
+            'name.max' => __('family.name_max'),
+            'family_name.required' => __('family.family_name_required'),
+            'family_name.max' => __('family.family_name_max'),
+            'color.*' => __('family.pick_block'),
         ];
     }
 }

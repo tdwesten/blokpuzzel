@@ -32,25 +32,22 @@
 
         {{-- For link previews, which do not run JavaScript. The code of a family never ends up in here. --}}
         @php
-            $preview = in_array($page['component'], ['family/join', 'family/who'], true)
-                ? [
-                    'title' => 'Doe mee met Blokpuzzel',
-                    'description' => 'Elke dag bouwt je hele familie dezelfde puzzel. Kies je eigen blokje en bouw mee, zonder e-mail of wachtwoord.',
-                    'url' => route('family.join'),
-                    'image' => asset('og/doe-mee.png'),
-                    'alt' => 'Vijf vrolijke blokjes met een gezicht. Het bovenste draagt een kroon.',
-                ]
-                : [
-                    'title' => 'Blokpuzzel: elke dag een nieuwe puzzel',
-                    'description' => 'Elke dag een nieuwe puzzel van blokjes. Gratis te proberen, zonder account.',
-                    'url' => route('home'),
-                    'image' => asset('og/blokpuzzel.png'),
-                    'alt' => 'Een kat van gekleurde blokjes met grote ogen.',
-                ];
+            $joining = in_array($page['component'], ['family/join', 'family/who'], true);
+            $text = $joining ? 'preview.join' : 'preview.app';
+            $file = $joining ? 'doe-mee.png' : 'blokpuzzel.png';
+            // Dutch until there is a picture in this language.
+            $translated = 'og/'.app()->getLocale().'/'.$file;
+            $preview = [
+                'title' => __("{$text}.title"),
+                'description' => __("{$text}.description"),
+                'url' => route($joining ? 'family.join' : 'home'),
+                'image' => asset(file_exists(public_path($translated)) ? $translated : 'og/'.$file),
+                'alt' => __("{$text}.alt"),
+            ];
         @endphp
         <meta name="description" content="{{ $preview['description'] }}">
         <meta property="og:site_name" content="Blokpuzzel">
-        <meta property="og:locale" content="nl_NL">
+        <meta property="og:locale" content="{{ __('preview.locale') }}">
         <meta property="og:type" content="website">
         <meta property="og:title" content="{{ $preview['title'] }}">
         <meta property="og:description" content="{{ $preview['description'] }}">

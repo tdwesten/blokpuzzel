@@ -32,6 +32,20 @@ class LinkPreviewTest extends TestCase
         $this->assertStringNotContainsString('Jensen', $content);
     }
 
+    #[TestWith(['en', 'en_GB', 'Join in with Blokpuzzel'])]
+    #[TestWith(['de', 'de_DE', 'Mach mit bei Blokpuzzel'])]
+    public function test_the_preview_follows_the_language_and_falls_back_to_the_dutch_picture(string $locale, string $ogLocale, string $title): void
+    {
+        $this->withHeader('Accept-Language', $locale);
+
+        $tags = $this->tagsOf(route('family.join'));
+
+        $this->assertSame($ogLocale, $tags['og:locale']);
+        $this->assertSame($title, $tags['og:title']);
+        $image = file_exists(public_path("og/{$locale}/doe-mee.png")) ? "og/{$locale}/doe-mee.png" : 'og/doe-mee.png';
+        $this->assertPreview($tags, $image, route('family.join'));
+    }
+
     /**
      * @param  array<string, string>  $tags
      */

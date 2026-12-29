@@ -64,7 +64,17 @@ class PuzzlePreview
 
         return '<article style="background:'.$background.';color:'.$ink.'">'
             .'<h2>'.e("{$design->name} ({$design->fullName})").'</h2><p>'.$meta.'</p>'
+            .'<p>'.$this->names($design).'</p>'
             .$this->figure($design, $slot, $cell).'</article>';
+    }
+
+    private function names(PuzzleDesign $design): string
+    {
+        return implode('<br>', array_map(
+            fn (string $language, array $names) => e("{$language}: {$names['name']}, {$names['full_name']}"),
+            array_keys($design->translations),
+            $design->translations,
+        ));
     }
 
     private function figure(PuzzleDesign $design, string $slot, string $cell): string

@@ -17,8 +17,6 @@ class WeekStandings
     /** From this hour on Sunday the week is over, even if somebody has not played. */
     private const CLOSING_HOUR = 20;
 
-    private const DAY_LABELS = [1 => 'ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'];
-
     /** @var Collection<int, array{id: int, name: string, color: string, days: list<string>, isYou: bool}> */
     public readonly Collection $members;
 
@@ -38,7 +36,7 @@ class WeekStandings
                 ...$player->toCard(),
                 'days' => array_values($player->solves
                     ->sortBy(fn (Solve $solve) => $solve->puzzle->date)
-                    ->map(fn (Solve $solve) => self::DAY_LABELS[$solve->puzzle->date->dayOfWeekIso])
+                    ->map(fn (Solve $solve) => self::dayLabel($solve->puzzle->date))
                     ->all()),
                 'isYou' => $player->is($you),
             ])
@@ -55,7 +53,15 @@ class WeekStandings
 
     public static function todayLabel(): string
     {
-        return self::DAY_LABELS[Date::today()->dayOfWeekIso];
+        return self::dayLabel(Date::today());
+    }
+
+    /**
+     * The day in two letters, in the language of the visitor.
+     */
+    private static function dayLabel(CarbonInterface $date): string
+    {
+        return $date->locale(app()->getLocale())->minDayName;
     }
 
     /**

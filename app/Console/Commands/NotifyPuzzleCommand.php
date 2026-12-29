@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Http\Middleware\SetLocale;
 use App\Models\DailyPuzzle;
 use App\Models\PushSubscription;
 use App\Models\Solve;
@@ -29,13 +30,8 @@ class NotifyPuzzleCommand extends Command
 
         $puzzle = DailyPuzzle::today();
         $today = Date::today()->toDateString();
-        // Nothing about the player: a notification can be read from a locked screen.
-        $payload = json_encode([
-            'title' => 'De puzzel van vandaag staat klaar',
-            'body' => "Bouw jij {$puzzle->full_name}?",
-            'url' => route('play', absolute: false),
-            'tag' => $puzzle->gameId(),
-        ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+        /** @var array<string, string> $payloads By language. */
+        $payloads = [];
 
         $count = ['sent' => 0, 'gone' => 0, 'failed' => 0];
         $reason = null;
@@ -55,6 +51,7 @@ class NotifyPuzzleCommand extends Command
 
             try {
                 // Not worth delivering once the day is over.
+                $payload = $payloads[$subscription->locale] ??= $this->payload($puzzle, $subscription->locale);
                 $result = $sender->send($subscription, $payload, (int) Date::now()->diffInSeconds(Date::tomorrow()));
             } catch (Throwable $exception) {
                 $result = PushResult::Failed;
@@ -82,5 +79,20 @@ class NotifyPuzzleCommand extends Command
         report(new RuntimeException("{$count['failed']} puzzle notifications failed".($reason ? " ({$reason})" : '').'.'));
 
         return self::FAILURE;
+    }
+
+    /**
+     * Nothing about the player: a notification can be read from a locked screen.
+     */
+    private function payload(DailyPuzzle $puzzle, string $locale): string
+    {
+        $locale = in_array($locale, SetLocale::LOCALES, true) ? $locale : 'nl';
+
+        return json_encode([
+            'title' => __('push.title', [], $locale),
+            'body' => __('push.body', ['puzzle' => $puzzle->namesIn($locale)['fullName']], $locale),
+            'url' => route('play', absolute: false),
+            'tag' => $puzzle->gameId(),
+        ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
     }
 }

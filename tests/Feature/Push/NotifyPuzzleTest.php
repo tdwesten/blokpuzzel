@@ -62,6 +62,24 @@ class NotifyPuzzleTest extends TestCase
         $this->assertCount(4, $this->sent);
     }
 
+    public function test_each_device_hears_it_in_its_own_language(): void
+    {
+        foreach (['nl', 'en', 'fr', 'es', 'de'] as $locale) {
+            $this->subscription($locale, locale: $locale);
+        }
+
+        $this->artisan('puzzles:notify')->assertSuccessful();
+
+        $this->assertSame([
+            'Bouw jij de kat?',
+            'Can you build the cat?',
+            'Aujourd’hui : le chat. Tu viens jouer ?',
+            'Hoy toca el gato. ¿Te apuntas?',
+            'Heute: die Katze. Baust du mit?',
+        ], array_column(array_column($this->sent, 'payload'), 'body'));
+        $this->assertSame('Today’s puzzle is ready', $this->sent[1]['payload']['title']);
+    }
+
     public function test_who_already_solved_today_is_left_alone(): void
     {
         $done = Player::factory()->create();
@@ -169,9 +187,9 @@ class NotifyPuzzleTest extends TestCase
         $this->assertSame(PushResult::Gone, $sender->send($subscription, '{}', 60));
     }
 
-    private function subscription(string $device, ?Player $player = null): void
+    private function subscription(string $device, ?Player $player = null, string $locale = 'nl'): void
     {
-        PushSubscription::query()->create(['endpoint' => $this->endpoint($device), 'public_key' => 'key', 'auth_token' => 'auth', 'player_id' => $player?->id]);
+        PushSubscription::query()->create(['endpoint' => $this->endpoint($device), 'public_key' => 'key', 'auth_token' => 'auth', 'player_id' => $player?->id, 'locale' => $locale]);
     }
 
     private function endpoint(string $device): string

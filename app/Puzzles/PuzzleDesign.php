@@ -27,6 +27,7 @@ final readonly class PuzzleDesign
      * @param  list<int>  $rotations  Quarter turns per piece in the tray.
      * @param  list<array{float, float}>  $eyes  x and y in cells.
      * @param  array{float, float}|null  $mouth
+     * @param  array<string, array{name: string, full_name: string}>  $translations  By language, besides Dutch.
      */
     public function __construct(
         public string $name,
@@ -37,6 +38,7 @@ final readonly class PuzzleDesign
         public array $rotations,
         public array $eyes,
         public ?array $mouth,
+        public array $translations = [],
     ) {}
 
     /**
@@ -55,6 +57,8 @@ final readonly class PuzzleDesign
         if (! preg_match('/^(de|het) [\p{L} -]{2,20}$/u', $this->fullName)) {
             $problems[] = 'The name needs the article "de" or "het".';
         }
+
+        $problems = [...$problems, ...$this->translationProblems()];
 
         $width = strlen($this->map[0] ?? '');
 
@@ -113,6 +117,31 @@ final readonly class PuzzleDesign
         ksort($pieces);
 
         return $pieces;
+    }
+
+    /**
+     * Letters, spaces, hyphens and apostrophes only, so no markup gets through.
+     *
+     * @return list<string>
+     */
+    private function translationProblems(): array
+    {
+        $problems = [];
+        $valid = fn (string $value, int $longest) => mb_strlen($value) <= $longest
+            && preg_match('/^\p{L}[\p{L}\p{M} \'’-]+$/uD', $value) === 1;
+
+        foreach (FigureNames::LANGUAGES as $language) {
+            $name = $this->translations[$language]['name'] ?? '';
+            $fullName = $this->translations[$language]['full_name'] ?? '';
+
+            if (! $valid($name, 30) || ! $valid($fullName, 40)) {
+                $problems[] = "The translation \"{$language}\" needs a name (2 to 30 letters) and a full_name (at most 40).";
+            } elseif (mb_stripos($fullName, $name) === false || mb_strlen($fullName) <= mb_strlen($name)) {
+                $problems[] = "The full_name in \"{$language}\" must be the name with its definite article.";
+            }
+        }
+
+        return $problems;
     }
 
     /**

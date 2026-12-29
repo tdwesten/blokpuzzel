@@ -86,6 +86,7 @@ class PuzzleDesigner
             rotations: array_map(fn () => random_int(0, 3), $colors),
             eyes: $points($answer['eyes']),
             mouth: $points($answer['mouth'] ?? [])[0] ?? null,
+            translations: $this->translationsFrom($answer['translations'] ?? null),
         );
     }
 
@@ -110,5 +111,24 @@ class PuzzleDesigner
             ->map(fn (string $letter) => BlockColor::tryFrom((string) $byLetter->get($letter)))
             ->filter()
             ->all());
+    }
+
+    /**
+     * @return array<string, array{name: string, full_name: string}> Only what is there; problems() tells what is missing.
+     */
+    private function translationsFrom(mixed $translations): array
+    {
+        $found = [];
+
+        foreach (FigureNames::LANGUAGES as $language) {
+            $name = data_get($translations, "{$language}.name");
+            $fullName = data_get($translations, "{$language}.full_name");
+
+            if (is_string($name) && is_string($fullName)) {
+                $found[$language] = ['name' => trim($name), 'full_name' => trim($fullName)];
+            }
+        }
+
+        return $found;
     }
 }

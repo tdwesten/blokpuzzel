@@ -30,5 +30,6 @@ class PuzzleStockSeederTest extends TestCase
         $this->assertSame($kept->name, $puzzles->firstWhere('id', $kept->id)?->name);
         $this->assertSame(DailyPuzzle::SOURCE_GENERATOR, $puzzles->firstWhere('id', $kept->id)?->source);
         $this->assertCount(14, $puzzles->pluck('name')->unique());
+        $this->assertSame([], $puzzles->filter(fn (DailyPuzzle $puzzle) => count($puzzle->translations ?? []) !== 4)->all());
     }
 }

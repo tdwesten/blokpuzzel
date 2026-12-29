@@ -1,4 +1,4 @@
 @extends('errors.layout')
 
-@section('title', 'We zijn zo terug')
-@section('message', 'Blokpuzzel wordt even bijgewerkt. Probeer het zo nog eens.')
+@section('title', __('errors.503.title'))
+@section('message', __('errors.503.message'))

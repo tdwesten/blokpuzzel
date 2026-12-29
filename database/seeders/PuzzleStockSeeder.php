@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\BlockColor;
 use App\Enums\PuzzleTheme;
 use App\Models\DailyPuzzle;
+use App\Puzzles\FigureNames;
 use App\Puzzles\InvalidPuzzleException;
 use App\Puzzles\PuzzleDesign;
 use Illuminate\Database\Seeder;
@@ -268,6 +269,7 @@ class PuzzleStockSeeder extends Seeder
                 rotations: $puzzle['rotations'],
                 eyes: $puzzle['eyes'],
                 mouth: $puzzle['mouth'],
+                translations: FigureNames::for($puzzle['name']),
             );
 
             if ($design->problems() !== []) {

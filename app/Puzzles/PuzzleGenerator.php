@@ -4,6 +4,7 @@ namespace App\Puzzles;
 
 use App\Enums\PuzzleTheme;
 use Carbon\CarbonInterface;
+use LogicException;
 
 /**
  * Makes a puzzle without AI, for days when the agent has none ready. The same date always gives the same puzzle.
@@ -28,6 +29,9 @@ class PuzzleGenerator
         ['Hart', 'het hart', ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'], [[2.4, 2.0], [4.6, 2.0]], [3.5, 2.9]],
     ];
 
+    /** One letter per piece in the map, which also limits how many pieces a figure can have. */
+    private const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
     private int $seed = 0;
 
     public function forDate(CarbonInterface $date): PuzzleDesign
@@ -43,8 +47,10 @@ class PuzzleGenerator
         $pieces = $this->cut($shape);
 
         foreach ($pieces as $index => $cells) {
+            $letter = self::LETTERS[$index] ?? throw new LogicException("The figure {$name} has more pieces than there are letters.");
+
             foreach ($cells as [$row, $column]) {
-                $map[$row] = substr_replace($map[$row], chr(65 + $index), $column, 1);
+                $map[$row] = substr_replace($map[$row], $letter, $column, 1);
             }
         }
 
@@ -60,6 +66,7 @@ class PuzzleGenerator
             rotations: array_map(fn () => (int) floor($this->random() * 4), $pieces),
             eyes: $eyes,
             mouth: $mouth,
+            translations: FigureNames::for($name),
         );
     }
 

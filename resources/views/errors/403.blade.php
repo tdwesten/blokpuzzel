@@ -1,6 +1,6 @@
 @extends('errors.layout')
 
-@section('title', 'Vul de code opnieuw in')
-@section('message', 'We weten niet meer bij welke familie je hoort.')
+@section('title', __('errors.403.title'))
+@section('message', __('errors.403.message'))
 @section('href', '/familie/meedoen')
-@section('action', 'Vul de code in')
+@section('action', __('errors.403.action'))

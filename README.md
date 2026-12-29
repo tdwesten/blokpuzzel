@@ -33,7 +33,7 @@ Zonder API-sleutel maakt de app zelf een puzzel. Er is dus altijd iets te bouwen
 
 ## Zelf draaien
 
-Je hebt PHP 8.4, Composer en Node 22 (vanaf 22.18) nodig. De database is SQLite.
+Je hebt PHP 8.5, Composer en Node 22 (vanaf 22.18) nodig. De database is SQLite.
 
 ```bash
 git clone https://github.com/tdwesten/blokpuzzel.git
