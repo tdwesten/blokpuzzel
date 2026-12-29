@@ -1,0 +1,391 @@
+@import 'tailwindcss';
+
+@import 'tw-animate-css';
+
+@source '../views';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
+@custom-variant dark (&:is(.dark *));
+
+/* States of the game components. data-force shows one on the state sheets. */
+@custom-variant over {
+    @media (hover: hover) {
+        &:hover:not(:disabled, [aria-busy='true']) {
+            @slot;
+        }
+    }
+
+    &[data-force='over'] {
+        @slot;
+    }
+}
+
+@custom-variant pressed {
+    &:active:not(:disabled, [aria-busy='true']) {
+        @slot;
+    }
+
+    &[data-force='pressed'] {
+        @slot;
+    }
+}
+
+@custom-variant focused {
+    &:focus-visible,
+    &:has(> input:focus-visible),
+    &[data-force='focused'] {
+        @slot;
+    }
+}
+
+@custom-variant in-focused {
+    :is(:focus-visible, [data-force='focused']) & {
+        @slot;
+    }
+}
+
+/* A phone on its side. Upright screens use the portrait variant. */
+@custom-variant sideways (@media (min-aspect-ratio: 1/1) and (max-height: 560px));
+
+@theme {
+    --font-sans:
+        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Noto Color Emoji';
+
+    --font-game:
+        'Rubik', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --tracking-title: -0.02em;
+
+    --radius-lg: var(--radius);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-sm: calc(var(--radius) - 4px);
+
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
+
+    --animate-hop: hop 1.2s infinite ease-in-out;
+    --animate-light-up: light-up 1.2s linear infinite;
+    --animate-blink: blink 5s 2s infinite;
+    --animate-caret: caret 1.1s steps(1) infinite;
+    --animate-drop: drop 0.6s cubic-bezier(0.5, 0, 0.7, 1) backwards;
+    --animate-cheer: cheer 0.5s 0.15s cubic-bezier(0.3, 0, 0.3, 1) 2;
+    --animate-eye-open: eye-open 0.3s 0.1s backwards;
+    --animate-burst: burst 0.7s 0.2s cubic-bezier(0.15, 0.8, 0.3, 1) backwards;
+    --animate-after: after 0.4s 1s ease-out backwards;
+
+    @keyframes hop {
+        0%,
+        50%,
+        100% {
+            transform: translateY(3px);
+        }
+        25% {
+            transform: translateY(-5px);
+        }
+    }
+
+    @keyframes light-up {
+        0% {
+            opacity: 1;
+        }
+        75%,
+        100% {
+            opacity: 0.25;
+        }
+    }
+
+    @keyframes blink {
+        0%,
+        4%,
+        100% {
+            transform: none;
+        }
+        2% {
+            transform: scaleY(0.08);
+        }
+    }
+
+    @keyframes caret {
+        50% {
+            opacity: 0;
+        }
+    }
+
+    @keyframes drop {
+        from {
+            transform: translate(12%, -140%) rotate(5deg);
+        }
+        70% {
+            transform: none;
+        }
+        85% {
+            transform: translateY(-6%);
+        }
+    }
+
+    @keyframes cheer {
+        40% {
+            transform: translateY(-28px);
+        }
+    }
+
+    @keyframes eye-open {
+        from {
+            transform: scaleY(0);
+        }
+    }
+
+    @keyframes burst {
+        from {
+            translate: var(--from-x) var(--from-y);
+            rotate: 0deg;
+            scale: 0.4;
+        }
+    }
+
+    @keyframes after {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+    }
+}
+
+/* The colors of the blocks. The names are those of app/Enums/BlockColor.php. */
+@theme static {
+    --color-block-red: #f0402f;
+    --color-block-orange: #ff8a1f;
+    --color-block-yellow: #ffcb1f;
+    --color-block-green: #22a34a;
+    --color-block-mint: #5fe0b0;
+    --color-block-sky: #4cb8ff;
+    --color-block-blue: #2f62f0;
+    --color-block-purple: #8e4deb;
+    --color-block-pink: #ff7ab8;
+    --color-block-white: #ffffff;
+    --color-block-navy: #22307a;
+    --color-dark: #1d1d3a;
+    --color-soft: #6064d2;
+    --color-shade: #10104a;
+}
+
+/* What an element takes from its data-theme, or from blockStyle() in lib/blokpuzzel/palette.ts. */
+@theme inline {
+    --color-board: var(--board);
+    --color-slot: var(--slot);
+    --color-cell: var(--cell);
+    --color-board-ink: var(--board-ink);
+    --color-block: var(--block);
+    --color-lip: var(--lip);
+    --color-stud: var(--stud);
+}
+
+/* The background a puzzle is played on, see app/Enums/PuzzleTheme.php. */
+[data-theme='meadow'] {
+    --board: #7bcb4f;
+    --slot: #56a52f;
+    --cell: #4b962a;
+    --board-ink: #12310a;
+}
+
+[data-theme='sea'] {
+    --board: #3dc6d8;
+    --slot: #1fa0b5;
+    --cell: #188ca0;
+    --board-ink: #05303a;
+}
+
+[data-theme='night'] {
+    --board: #4347c9;
+    --slot: #2f32a0;
+    --cell: #282a8a;
+    --board-ink: #ffffff;
+}
+
+[data-theme='sky'] {
+    --board: #8fd0ff;
+    --slot: #5fb0ea;
+    --cell: #4c9edb;
+    --board-ink: #0b2b4a;
+}
+
+[data-theme='sun'] {
+    --board: #ffcb2e;
+    --slot: #e3a80f;
+    --cell: #d19800;
+    --board-ink: #3a2700;
+}
+
+[data-theme='sunset'] {
+    --board: #ff9466;
+    --slot: #e86e3c;
+    --cell: #d85f2e;
+    --board-ink: #3f1405;
+}
+
+[data-theme='free'] {
+    --board: #d6caff;
+    --slot: #b7a5f5;
+    --cell: #a893ee;
+    --board-ink: #24124f;
+}
+
+/* The lower edge of a block or button, in pixels. */
+@utility lip-* {
+    box-shadow: 0 calc(--value(integer) * 1px) 0 var(--lip, var(--cell));
+}
+
+@utility focus-line {
+    outline: 3px solid var(--board-ink);
+    outline-offset: 3px;
+}
+
+@utility chosen-line {
+    outline: 4px solid var(--board-ink);
+    outline-offset: 3px;
+}
+
+:root {
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.145 0 0);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.145 0 0);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.145 0 0);
+    --primary: oklch(0.205 0 0);
+    --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.97 0 0);
+    --secondary-foreground: oklch(0.205 0 0);
+    --muted: oklch(0.97 0 0);
+    --muted-foreground: oklch(0.556 0 0);
+    --accent: oklch(0.97 0 0);
+    --accent-foreground: oklch(0.205 0 0);
+    --destructive: oklch(0.577 0.245 27.325);
+    --destructive-foreground: oklch(0.577 0.245 27.325);
+    --border: oklch(0.922 0 0);
+    --input: oklch(0.922 0 0);
+    --ring: oklch(0.87 0 0);
+    --chart-1: oklch(0.646 0.222 41.116);
+    --chart-2: oklch(0.6 0.118 184.704);
+    --chart-3: oklch(0.398 0.07 227.392);
+    --chart-4: oklch(0.828 0.189 84.429);
+    --chart-5: oklch(0.769 0.188 70.08);
+    --radius: 0.625rem;
+    --sidebar: oklch(0.985 0 0);
+    --sidebar-foreground: oklch(0.145 0 0);
+    --sidebar-primary: oklch(0.205 0 0);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.97 0 0);
+    --sidebar-accent-foreground: oklch(0.205 0 0);
+    --sidebar-border: oklch(0.922 0 0);
+    --sidebar-ring: oklch(0.87 0 0);
+}
+
+.dark {
+    --background: oklch(0.145 0 0);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.145 0 0);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.145 0 0);
+    --popover-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.985 0 0);
+    --primary-foreground: oklch(0.205 0 0);
+    --secondary: oklch(0.269 0 0);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.269 0 0);
+    --muted-foreground: oklch(0.708 0 0);
+    --accent: oklch(0.269 0 0);
+    --accent-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.396 0.141 25.723);
+    --destructive-foreground: oklch(0.637 0.237 25.331);
+    --border: oklch(0.269 0 0);
+    --input: oklch(0.269 0 0);
+    --ring: oklch(0.439 0 0);
+    --chart-1: oklch(0.488 0.243 264.376);
+    --chart-2: oklch(0.696 0.17 162.48);
+    --chart-3: oklch(0.769 0.188 70.08);
+    --chart-4: oklch(0.627 0.265 303.9);
+    --chart-5: oklch(0.645 0.246 16.439);
+    --sidebar: oklch(0.205 0 0);
+    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.985 0 0);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-border: oklch(0.269 0 0);
+    --sidebar-ring: oklch(0.439 0 0);
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+
+    body {
+        @apply bg-background text-foreground;
+    }
+}
+
+/* As an app on the home screen: room for the notch and the home bar, in the color of the page. */
+:root {
+    --safe-top: 0px;
+    --safe-right: 0px;
+    --safe-bottom: 0px;
+    --safe-left: 0px;
+
+    @media (display-mode: standalone) {
+        --safe-top: env(safe-area-inset-top, 0px);
+        --safe-right: env(safe-area-inset-right, 0px);
+        --safe-bottom: env(safe-area-inset-bottom, 0px);
+        --safe-left: env(safe-area-inset-left, 0px);
+    }
+}
+
+@utility safe-edges {
+    border: 0 solid transparent;
+    border-width: var(--safe-top) var(--safe-right) var(--safe-bottom)
+        var(--safe-left);
+}
