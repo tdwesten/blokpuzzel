@@ -11,7 +11,7 @@ class ErrorPageTest extends TestCase
     #[TestWith([403, 'Vul de code opnieuw in'])]
     #[TestWith([404, 'Deze pagina bestaat niet'])]
     #[TestWith([419, 'Je was even weg'])]
-    #[TestWith([429, 'Dat ging te vaak'])]
+    #[TestWith([429, 'Dat was te vaak'])]
     #[TestWith([500, 'Er ging iets mis'])]
     #[TestWith([503, 'We zijn zo terug'])]
     public function test_errors_are_explained_in_dutch(int $status, string $title): void

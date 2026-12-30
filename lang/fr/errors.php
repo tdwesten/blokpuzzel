@@ -5,14 +5,14 @@ return [
     403 => [
         'title' => 'Retape le code',
         'message' => 'Nous ne savons plus à quelle famille tu appartiens.',
-        'action' => 'Tape le code',
+        'action' => 'Taper le code',
     ],
     404 => [
         'title' => 'Cette page n’existe pas',
-        'message' => 'Tu avais un lien ? Regarde si tu l’as copié en entier.',
+        'message' => "Tu avais un lien\u{00A0}? Regarde si tu l’as copié en entier.",
     ],
     419 => [
-        'title' => 'Cela fait un petit moment',
+        'title' => 'Ça fait un petit moment',
         'message' => 'Retourne au début et essaie encore.',
     ],
     429 => [

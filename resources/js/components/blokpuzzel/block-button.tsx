@@ -34,7 +34,7 @@ const blockButtonVariants = cva(
                 hero: 'h-20 gap-3 rounded-[20px] px-9 text-[28px]/8 lip-6',
                 game: 'h-13 rounded-[14px] px-5 text-lg/6 portrait:h-11 portrait:gap-1.5 portrait:rounded-xl portrait:px-3.5 portrait:text-base sideways:h-11 sideways:gap-1.5 sideways:px-3 sideways:text-[15px]',
                 key: 'h-11 rounded-xl px-0 text-2xl/7 font-extrabold sm:h-[74px] sm:rounded-[18px] sm:text-[34px]/10',
-                icon: 'relative size-10 rounded-xl px-0 after:absolute after:-inset-1',
+                round: 'size-12 rounded-full px-0',
                 square: 'size-18 rounded-[20px] px-0',
             },
         },

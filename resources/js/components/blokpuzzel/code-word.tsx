@@ -1,4 +1,5 @@
 import Face from '@/components/blokpuzzel/face';
+import { t } from '@/lib/blokpuzzel/language';
 import { blockStyle, WORD_COLORS } from '@/lib/blokpuzzel/palette';
 import type { BlockColor, Point } from '@/lib/blokpuzzel/types';
 import { cn } from '@/lib/utils';
@@ -133,7 +134,7 @@ export function FamilyCode({
     return (
         <div
             role="img"
-            aria-label={`Familiecode: ${words.join(' ').toLowerCase()}`}
+            aria-label={t.code.spelled(words.join(' ').toLowerCase())}
             className={cn(
                 'flex gap-2',
                 isLarge &&

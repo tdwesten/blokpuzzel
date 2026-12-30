@@ -9,7 +9,7 @@ return [
     ],
     'join' => [
         'title' => 'Juega con nosotros a Blokpuzzel',
-        'description' => 'Cada día toda tu familia monta el mismo puzle. Elige tu bloque y juega, sin correo ni contraseña.',
+        'description' => 'Cada día toda tu familia construye el mismo puzle. Elige tu bloque y juega, sin correo ni contraseña.',
         'alt' => 'Cinco bloques alegres con cara. El de arriba lleva una corona.',
     ],
 ];

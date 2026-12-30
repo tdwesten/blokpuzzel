@@ -31,7 +31,7 @@ export default function CodeTray({
             {error && (
                 <p
                     role="alert"
-                    className="px-6 pt-3 pb-3.5 text-lg/6.5 text-dark"
+                    className="w-0 min-w-full px-6 pt-3 pb-3.5 text-lg/6.5 text-dark"
                 >
                     {error}
                 </p>

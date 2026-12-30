@@ -2,7 +2,8 @@ import Confetti from '@/components/blokpuzzel/confetti';
 import type { Snippet } from '@/components/blokpuzzel/confetti';
 import FaceBlock from '@/components/blokpuzzel/face-block';
 import { Crown } from '@/components/blokpuzzel/icons';
-import { countBlocks, listNames } from '@/lib/blokpuzzel/text';
+import { t } from '@/lib/blokpuzzel/language';
+import { listNames } from '@/lib/blokpuzzel/text';
 import type { Card } from '@/lib/blokpuzzel/types';
 import { cn } from '@/lib/utils';
 
@@ -79,10 +80,11 @@ export default function FamilyParty({ members, winnerIds, total }: Props) {
     const others = members.filter(({ id }) => !winnerIds.includes(id));
     const isShared = winners.length > 1;
     const isCrowded = isShared && winners.length > 3;
+    const hooray = t.show.hooray(listNames(winners));
 
     return (
         <section
-            aria-label={`Feest voor ${listNames(winners)}`}
+            aria-label={t.show.partyFor(listNames(winners))}
             className="flex min-h-0 flex-1 flex-col justify-end"
         >
             <div
@@ -151,12 +153,12 @@ export default function FamilyParty({ members, winnerIds, total }: Props) {
                 )}
             </div>
             <h2 className="mt-5 text-[32px]/9 font-extrabold tracking-title">
-                Hoera voor <span className="block">{listNames(winners)}!</span>
+                {hooray[0]} <span className="block">{hooray[1]}</span>
             </h2>
             <p className="mt-2">
                 {members.length > 1
-                    ? `Samen bouwden jullie ${countBlocks(total)}.`
-                    : `Je bouwde deze week ${countBlocks(total)}.`}
+                    ? t.show.builtTogether(total)
+                    : t.show.builtAlone(total)}
             </p>
         </section>
     );

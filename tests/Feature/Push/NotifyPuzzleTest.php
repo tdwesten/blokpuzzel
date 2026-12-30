@@ -74,7 +74,7 @@ class NotifyPuzzleTest extends TestCase
         $this->assertSame([
             'Bouw jij de kat?',
             'Can you build the cat?',
-            'Aujourd’hui : le chat. Tu viens jouer ?',
+            "Aujourd’hui\u{00A0}: le chat. Tu viens jouer\u{00A0}?",
             'Hoy toca el gato. ¿Te apuntas?',
             'Heute: die Katze. Baust du mit?',
         ], array_column(array_column($this->sent, 'payload'), 'body'));

@@ -3,13 +3,15 @@ import { ArrowLeft, Delete, Pencil, X } from 'lucide-react';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import BlockButton from '@/components/blokpuzzel/block-button';
+import Brand from '@/components/blokpuzzel/brand';
 import CodeTray, { CodeRow } from '@/components/blokpuzzel/code-tray';
 import CodeWord from '@/components/blokpuzzel/code-word';
 import type { WordStatus } from '@/components/blokpuzzel/code-word';
 import { CheckingIcon } from '@/components/blokpuzzel/icons';
-import Logo from '@/components/blokpuzzel/logo';
 import Screen from '@/components/blokpuzzel/screen';
 import Title from '@/components/blokpuzzel/title';
+import { renewSession, SESSION_EXPIRED } from '@/hooks/use-connection';
+import { t } from '@/lib/blokpuzzel/language';
 import { WORD_COLORS } from '@/lib/blokpuzzel/palette';
 import { climb, playSound } from '@/lib/blokpuzzel/sounds';
 import type { Point } from '@/lib/blokpuzzel/types';
@@ -20,8 +22,6 @@ const WORDS = [0, 1, 2];
 const WORD_LENGTH = 3;
 const CODE_LENGTH = WORDS.length * WORD_LENGTH;
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-/** Easily misheard. */
-const PAIRS = ['BP', 'DT', 'MN', 'FV'];
 /** The wrong words look at each other. */
 const WRONG_LOOKS: Point[] = [
     [4, 4],
@@ -49,18 +49,6 @@ function codeIn(text: string): string | null {
         text.match(/doe-mee\/([a-z]{9})\b/i)?.[1] ?? text.replace(/\s/g, '');
 
     return /^[a-z]{9}$/i.test(letters) ? letters.toUpperCase() : null;
-}
-
-function howMany(code: string): ReactNode {
-    const left = WORDS.length - Math.floor(code.length / WORD_LENGTH);
-
-    if (left === 3) {
-        return 'Drie woorden van drie letters.';
-    }
-
-    return left === 2
-        ? 'Nog twee woorden van drie letters.'
-        : 'Nog één woord van drie letters.';
 }
 
 export default function JoinFamily({ initialCode }: Props) {
@@ -116,7 +104,13 @@ export default function JoinFamily({ initialCode }: Props) {
                     setAnswer(errors);
                 },
                 onNetworkError: fail,
-                onHttpException: fail,
+                onHttpException: ({ status }) => {
+                    if (status === SESSION_EXPIRED) {
+                        renewSession();
+                    }
+
+                    return fail();
+                },
                 onFinish: () => setIsChecking(false),
             },
         );
@@ -189,11 +183,7 @@ export default function JoinFamily({ initialCode }: Props) {
         } else if (event.key === 'Escape') {
             keepWord();
         } else if (canType && event.key.length === 1 && event.key !== ' ') {
-            setMistake(
-                /\d/.test(event.key)
-                    ? 'Een cijfer past hier niet. Tik een letter aan.'
-                    : 'Dat past hier niet. Tik een letter aan.',
-            );
+            setMistake(/\d/.test(event.key) ? t.join.noDigit : t.join.noLetter);
         }
     });
 
@@ -245,9 +235,16 @@ export default function JoinFamily({ initialCode }: Props) {
 
     const labelOf = (word: number): string => {
         const letters = wordOf(code, word).toLowerCase();
-        const isTurn = statusOf(word) === 'turn';
 
-        return `Woord ${word + 1}: ${letters || 'nog leeg'}${isTurn ? ', nu aan de beurt' : ''}`;
+        if (statusOf(word) === 'turn') {
+            return letters
+                ? t.join.wordTurn(word + 1, letters)
+                : t.join.wordEmptyTurn(word + 1);
+        }
+
+        return letters
+            ? t.join.word(word + 1, letters)
+            : t.join.wordEmpty(word + 1);
     };
 
     const beside = (word: number): ReactNode => {
@@ -260,7 +257,7 @@ export default function JoinFamily({ initialCode }: Props) {
         if (isWrong) {
             return (
                 <BlockButton
-                    aria-label={`Wijzig het woord ${letters}`}
+                    aria-label={t.join.changeWord(letters)}
                     className="size-full rounded-[2em] px-0 text-[length:inherit]"
                     onClick={() =>
                         setEditing({ word, cursor: 0, before: code })
@@ -274,7 +271,7 @@ export default function JoinFamily({ initialCode }: Props) {
         return editing?.word === word ? (
             <BlockButton
                 look="quiet"
-                aria-label="Laat het woord zo"
+                aria-label={t.join.keepWord}
                 className="size-full rounded-[2em] px-0 text-[length:inherit]"
                 onClick={keepWord}
             >
@@ -283,48 +280,35 @@ export default function JoinFamily({ initialCode }: Props) {
         ) : null;
     };
 
+    /** How many words are still to come. */
+    const wordsLeft = WORDS.length - Math.floor(code.length / WORD_LENGTH);
+
     const [heading, ...explanation] = ((): [string, ...ReactNode[]] => {
         if (isWaiting) {
             return [
-                'Even wachten',
-                'Vraag intussen de code nog een keer na.',
-                !answer.wait_long && 'Dan lukt het straks vast.',
+                t.join.wait,
+                t.join.waitHelp,
+                !answer.wait_long && t.join.waitSoon,
             ];
         }
 
         if (isWrong) {
-            return [
-                'Deze code klopt niet',
-                'Geeft niks, je verstaat zo een letter verkeerd.',
-                'Tik op het potlood om een woord te wijzigen.',
-            ];
+            return [t.join.wrong, ...t.join.wrongHelp];
         }
 
         if (editing) {
-            return [
-                'Wijzig het woord',
-                'Vul drie letters in.',
-                'Daarna kijken we of de code klopt.',
-            ];
+            return [t.join.change, ...t.join.changeHelp];
         }
 
         if (isChecking) {
-            return ['Even kijken', 'We zoeken je familie op.'];
+            return [t.join.checking, t.join.checkingHelp];
         }
 
         if (hasFailed) {
-            return [
-                'Vul de code in',
-                'Het lukte niet om de code na te kijken.',
-                'Probeer het nog eens.',
-            ];
+            return [t.join.title, ...t.join.failed];
         }
 
-        return [
-            'Vul de code in',
-            howMany(code),
-            'Daarna vragen we: wie ben jij?',
-        ];
+        return [t.join.title, t.join.wordsLeft(wordsLeft), t.join.thenWho];
     })();
 
     const wipe = (
@@ -333,27 +317,24 @@ export default function JoinFamily({ initialCode }: Props) {
             onClick={startAgain}
             icon={<Delete className="size-6" />}
         >
-            Wis alle woorden
+            {t.join.eraseAll}
         </BlockButton>
     );
 
     return (
         <Screen
-            title="Vul de code in"
+            title={t.join.title}
             className="flex flex-col gap-8 xl:grid xl:grid-cols-[minmax(0,1fr)_440px] xl:gap-x-16"
         >
-            <section
-                aria-label="Jullie familiecode"
-                className="flex min-w-0 flex-col"
-            >
+            <section aria-label={t.join.code} className="flex min-w-0 flex-col">
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                    <Logo />
+                    <Brand />
                     <BlockButton
                         look="quiet"
                         href={play()}
                         icon={<ArrowLeft className="size-6" />}
                     >
-                        Spelen zonder code
+                        {t.join.withoutCode}
                     </BlockButton>
                 </div>
                 <div className="mt-8 self-center xl:mt-14">
@@ -388,9 +369,9 @@ export default function JoinFamily({ initialCode }: Props) {
                     </p>
                 ) : (
                     <p className="mt-6 text-center">
-                        <b className="font-bold">Waar vind je de code?</b>
+                        <b className="font-bold">{t.join.whereTitle}</b>
                         <br />
-                        Iedereen in je familie ziet hem op het familiescherm.
+                        {t.join.where}
                     </p>
                 )}
             </section>
@@ -410,7 +391,7 @@ export default function JoinFamily({ initialCode }: Props) {
                 {hasFailed && (
                     <div className="mt-8 flex flex-wrap gap-3 pb-[5px]">
                         <BlockButton onClick={() => check(code)}>
-                            Probeer het nog eens
+                            {t.join.retry}
                         </BlockButton>
                         {wipe}
                     </div>
@@ -419,10 +400,10 @@ export default function JoinFamily({ initialCode }: Props) {
                     <>
                         <div className="mt-9">
                             <h2 className="mb-3 leading-6 font-bold">
-                                Deze letters klinken bijna hetzelfde
+                                {t.join.pairsTitle}
                             </h2>
                             <ul className="grid grid-cols-2 gap-3 rounded-[28px] bg-slot p-3">
-                                {PAIRS.map(([one, other]) => (
+                                {t.join.pairs.map(([one, other]) => (
                                     <li
                                         key={one}
                                         className="flex h-22 items-center justify-center gap-3.5 rounded-[18px] bg-cell"
@@ -430,7 +411,7 @@ export default function JoinFamily({ initialCode }: Props) {
                                         <b className="text-[44px]/11 font-extrabold">
                                             {one}
                                         </b>
-                                        of
+                                        {t.join.or}
                                         <b className="text-[44px]/11 font-extrabold">
                                             {other}
                                         </b>
@@ -441,16 +422,15 @@ export default function JoinFamily({ initialCode }: Props) {
                         <div className="mt-auto pt-8 pb-[5px]">
                             {isWrong && (
                                 <p className="mb-5">
-                                    <b className="font-bold">Lukt het niet?</b>
+                                    <b className="font-bold">{t.join.stuck}</b>
                                     <br />
-                                    Vraag je familie om de link in plaats van de
-                                    code.
+                                    {t.join.stuckHelp}
                                 </p>
                             )}
                             <div className="flex flex-wrap gap-3">
                                 {isWaiting && mayRetry && (
                                     <BlockButton onClick={() => check(code)}>
-                                        Probeer het weer
+                                        {t.join.retryAfterWait}
                                     </BlockButton>
                                 )}
                                 {isWrong && wipe}
@@ -461,7 +441,7 @@ export default function JoinFamily({ initialCode }: Props) {
                 {!isWrong && !isWaiting && !hasFailed && (
                     <div className="mt-8 pb-[5px] xl:mt-auto">
                         <h2 className="mb-4 leading-6 font-bold">
-                            Tik de letters aan, of typ ze
+                            {t.join.letters}
                         </h2>
                         <div className="grid grid-cols-7 gap-x-1.5 gap-y-3 sm:gap-x-2.5 sm:gap-y-[15px] xl:grid-cols-5">
                             {LETTERS.map((letter) => (
@@ -480,12 +460,12 @@ export default function JoinFamily({ initialCode }: Props) {
                                 size="key"
                                 disabled={isChecking}
                                 onClick={erase}
-                                aria-label="Wis een letter"
+                                aria-label={t.join.eraseLetter}
                                 icon={<Delete className="size-6" />}
                                 className="col-span-2 text-lg/6 font-bold sm:text-lg/6 xl:col-span-4"
                             >
                                 <span className="max-xl:hidden">
-                                    Wis een letter
+                                    {t.join.eraseLetter}
                                 </span>
                             </BlockButton>
                         </div>

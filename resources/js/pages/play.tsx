@@ -1,14 +1,14 @@
-import { ArrowRight, Lightbulb, RefreshCw, Smile } from 'lucide-react';
+import { ArrowRight, Lightbulb, RefreshCw, Undo2, Smile } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import BlockButton from '@/components/blokpuzzel/block-button';
+import Brand from '@/components/blokpuzzel/brand';
 import Board from '@/components/blokpuzzel/game/board';
 import FinishOffer from '@/components/blokpuzzel/game/finish-offer';
-import { coversCorner, partyEdge } from '@/components/blokpuzzel/game/party';
+import { partyEdge, shiftBelow } from '@/components/blokpuzzel/game/party';
 import PieceButton, {
     HeldPiece,
 } from '@/components/blokpuzzel/game/piece-button';
 import Rail from '@/components/blokpuzzel/game/rail';
-import SoundButton from '@/components/blokpuzzel/game/sound-button';
 import {
     Palette,
     PALETTE_HEIGHT,
@@ -17,7 +17,6 @@ import {
 import { useDrag } from '@/components/blokpuzzel/game/use-drag';
 import { DAILY, useGame } from '@/components/blokpuzzel/game/use-game';
 import type { Game } from '@/components/blokpuzzel/game/use-game';
-import Logo from '@/components/blokpuzzel/logo';
 import ReminderOffer from '@/components/blokpuzzel/reminder-offer';
 import Screen from '@/components/blokpuzzel/screen';
 import Title from '@/components/blokpuzzel/title';
@@ -25,18 +24,19 @@ import { useElementSize } from '@/hooks/use-element-size';
 import { useMedia } from '@/hooks/use-media';
 import { useNewDay } from '@/hooks/use-new-day';
 import { useSyncProgress } from '@/hooks/use-sync-progress';
-import { COLOR_NAMES } from '@/lib/blokpuzzel/palette';
+import { t } from '@/lib/blokpuzzel/language';
 import { climb, playSound } from '@/lib/blokpuzzel/sounds';
-import { capitalize, countBlocks, dayName } from '@/lib/blokpuzzel/text';
 import type { DailyPuzzle, Player } from '@/lib/blokpuzzel/types';
 import { cn } from '@/lib/utils';
 import { create, show } from '@/routes/family';
 
 const BIGGEST_CELL = 104;
-/** On a big screen the sound button next to the logo sticks out over the board. */
-const SOUND_BUTTON: [number, number] = [40, 54];
+/** On a big screen the sound button next to the logo sticks out over the board, here with some room. */
+const SOUND_BUTTON: [number, number] = [60, 65];
 /** Free building has no last block, so its tune starts over. */
 const FREE_TUNE = 6;
+/** Next to the logo on a phone. The text is still there for a screen reader. */
+const iconOnly = 'narrow:size-12 narrow:gap-0 narrow:px-0 narrow:text-[0px]';
 const BIG_SCREEN = '(orientation: landscape) and (min-height: 560.02px)';
 
 type Props = { puzzle: DailyPuzzle; player: Player | null };
@@ -45,14 +45,14 @@ function Heading({ game, date }: { game: Game; date: string }) {
     const { daily, finished, puzzle, pieces, isFree, isWon, level, next } =
         game;
     const isDaily = level === DAILY;
-    const left = countBlocks(pieces.filter(({ at }) => !at).length);
+    const left = pieces.filter(({ at }) => !at).length;
 
     if (isFree) {
         return (
             <>
-                Kies een kleur en sleep de blokjes.
+                {t.play.freeHelp[0]}
                 <br />
-                Tik om te draaien of weg te halen.
+                {t.play.freeHelp[1]}
             </>
         );
     }
@@ -60,17 +60,17 @@ function Heading({ game, date }: { game: Game; date: string }) {
     if (isWon) {
         return (
             <>
-                {capitalize(puzzle.fullName)} is af.
+                {t.play.isDone(puzzle.fullName)}{' '}
                 {isDaily ? (
                     <>
                         <br />
-                        Morgen staat er een nieuwe puzzel klaar.
+                        {t.play.newTomorrow}
                     </>
                 ) : (
                     !next &&
                     (finished.includes(daily.id)
-                        ? ' Je hebt alle puzzels gemaakt!'
-                        : ' Nu de puzzel van vandaag nog!')
+                        ? t.play.allDone
+                        : t.play.onlyDailyLeft)
                 )}
             </>
         );
@@ -78,9 +78,9 @@ function Heading({ game, date }: { game: Game; date: string }) {
 
     return (
         <>
-            {isDaily ? `${dayName(date)}, nog ${left}.` : `Nog ${left}.`}
+            {isDaily ? t.play.leftToday(date, left) : t.play.left(left)}
             <br />
-            Sleep naar de juiste plek, tik om te draaien.
+            {t.play.help}
         </>
     );
 }
@@ -117,9 +117,14 @@ export default function Play({ puzzle: dailyPuzzle, player }: Props) {
             ),
         ),
     );
-    while (size > 16 && coversCorner(puzzle, size, board, corner)) {
+    /** Down first, and only smaller when that is not enough. */
+    let shift = shiftBelow(corner, puzzle, size, board, edge);
+    while (size > 16 && shift === null) {
         size--;
+        shift = shiftBelow(corner, puzzle, size, board, edge);
     }
+    const down = shift ?? 0;
+    const besideFigure = (board.height - puzzle.rows * size) / 2;
 
     const loose = pieces.filter(({ at }) => !at);
     const traySize = trayCellSize(
@@ -262,7 +267,9 @@ export default function Play({ puzzle: dailyPuzzle, player }: Props) {
             key={piece.key}
             piece={piece}
             size={cell}
-            label={`${COLOR_NAMES[piece.color]} blokje, ${piece.at ? 'weghalen' : 'draaien'}`}
+            label={(piece.at ? t.play.removeBlock : t.play.turnBlock)(
+                t.colors[piece.color],
+            )}
             isHeld={drag?.piece.key === piece.key}
             isLocked={isWon}
             onPointerDown={(event) => start(event, piece)}
@@ -273,13 +280,13 @@ export default function Play({ puzzle: dailyPuzzle, player }: Props) {
     const playOnLabel = () => {
         if (next) {
             return isDailyWon
-                ? `Speel door met ${next.fullName}`
-                : 'Volgende puzzel';
+                ? t.play.goOnWith(next.fullName)
+                : t.play.nextPuzzle;
         }
 
         return finished.includes(daily.id)
-            ? 'Begin weer met het huis'
-            : 'Puzzel van vandaag';
+            ? t.play.startOver
+            : t.play.dailyPuzzle;
     };
 
     const playOn = (
@@ -288,9 +295,11 @@ export default function Play({ puzzle: dailyPuzzle, player }: Props) {
             size={isDailyWon ? 'lg' : '2xl'}
             onClick={game.playOn}
             className={cn(
+                // On a phone a long text gets a second line.
+                'h-auto max-w-full py-1 whitespace-normal sideways:px-4',
                 isDailyWon
-                    ? 'w-full sideways:h-11'
-                    : 'portrait:h-16 portrait:text-[22px]',
+                    ? 'min-h-15 w-full sideways:min-h-11 sideways:text-lg/5'
+                    : 'min-h-18 portrait:min-h-16 portrait:text-[22px]/6 sideways:min-h-16 sideways:text-xl/6',
             )}
             iconAfter={
                 <ArrowRight className={isDailyWon ? 'size-5' : 'size-6'} />
@@ -300,9 +309,13 @@ export default function Play({ puzzle: dailyPuzzle, player }: Props) {
         </BlockButton>
     );
 
+    const heading = isFree
+        ? t.play.freeBuilding
+        : t.play.build(puzzle.fullName);
+
     return (
         <Screen
-            title={isFree ? 'Vrij bouwen' : `Bouw ${puzzle.fullName}`}
+            title={heading}
             theme={puzzle.theme}
             className="overflow-hidden overscroll-none p-0 transition-colors duration-400 select-none motion-reduce:transition-none xl:p-0"
         >
@@ -318,18 +331,17 @@ export default function Play({ puzzle: dailyPuzzle, player }: Props) {
                 )}
             >
                 <div className="flex min-h-0 flex-col gap-8 portrait:contents sideways:gap-2">
-                    <div className="relative z-1 flex w-max items-center gap-2 portrait:self-center">
-                        <div className="sideways:hidden">
-                            <Logo isCompact />
-                        </div>
-                        <SoundButton />
-                    </div>
+                    <Brand
+                        hasLanguage={false}
+                        className="portrait:self-center sideways:h-10 sideways:[&_button]:relative sideways:[&_button]:size-10 sideways:[&_button]:after:absolute sideways:[&_button]:after:-inset-1 sideways:[&>a]:hidden"
+                    />
                     <Rail game={game} date={dailyPuzzle.date} />
                 </div>
 
                 <section
                     ref={boardRef}
-                    aria-label="Speelveld"
+                    aria-label={t.play.board}
+                    style={{ translate: `0 ${down}px` }}
                     className="grid min-h-0 min-w-0 place-content-center portrait:col-[1/-1] portrait:row-start-4"
                 >
                     <Board
@@ -343,9 +355,8 @@ export default function Play({ puzzle: dailyPuzzle, player }: Props) {
                                       aside:
                                           (board.width - puzzle.cols * size) /
                                           2,
-                                      above:
-                                          (board.height - puzzle.rows * size) /
-                                          2,
+                                      above: besideFigure + down,
+                                      below: besideFigure - down,
                                       corner,
                                   }
                                 : undefined
@@ -381,9 +392,7 @@ export default function Play({ puzzle: dailyPuzzle, player }: Props) {
                                     'text-[72px]/18 xl:text-[72px]/18 portrait:text-[40px]/11',
                             )}
                         >
-                            {isFree && 'Vrij bouwen'}
-                            {!isFree &&
-                                (isWon ? 'Gelukt!' : `Bouw ${puzzle.fullName}`)}
+                            {isWon ? t.play.success : heading}
                         </Title>
                         <p className="mt-2 min-h-[2lh] portrait:mt-1 portrait:text-base/5.5 sideways:mt-1 sideways:text-sm/5">
                             <Heading game={game} date={dailyPuzzle.date} />
@@ -392,13 +401,14 @@ export default function Play({ puzzle: dailyPuzzle, player }: Props) {
 
                     {isDailyWon && (
                         <ReminderOffer
+                            isShort
                             className={cn(
                                 'relative z-1 flex flex-col items-start gap-3 text-base/5.5',
                                 // Next to the logo, where the other buttons were.
-                                'portrait:col-start-2 portrait:row-start-1 portrait:max-w-56 portrait:justify-center portrait:text-xs/4 portrait:[&>*:nth-child(n+2):not(p)]:hidden portrait:[&>.order-first~button]:hidden',
+                                'portrait:col-start-2 portrait:row-start-1 portrait:max-w-56 portrait:justify-center portrait:text-xs/4 narrow:h-12 portrait:[&>*:nth-child(n+2):not(p)]:hidden portrait:[&>.order-first~button]:hidden',
                                 'sideways:gap-2 sideways:text-xs/4',
                             )}
-                            buttonClassName="portrait:min-h-11 portrait:px-3 portrait:text-sm/4.5 sideways:min-h-10 sideways:text-sm/4.5"
+                            buttonClassName="narrow:min-h-12 portrait:min-h-11 portrait:px-3 portrait:text-sm/4.5 sideways:min-h-10 sideways:text-sm/4.5"
                         />
                     )}
                     {isDailyWon ? (
@@ -409,7 +419,7 @@ export default function Play({ puzzle: dailyPuzzle, player }: Props) {
                         <>
                             <section
                                 ref={trayRef}
-                                aria-label="Losse blokjes"
+                                aria-label={t.play.tray}
                                 className="flex min-h-0 flex-1 flex-wrap content-center items-center gap-7 portrait:col-[1/-1] portrait:row-start-5 portrait:justify-center portrait:gap-4.5 sideways:gap-3.5"
                             >
                                 {isFree && (
@@ -431,9 +441,12 @@ export default function Play({ puzzle: dailyPuzzle, player }: Props) {
                                         aria-pressed={game.free.eyes}
                                         onClick={game.toggleEyes}
                                         icon={<Smile className="size-5" />}
-                                        className="aria-pressed:bg-dark aria-pressed:text-white"
+                                        className={cn(
+                                            iconOnly,
+                                            'aria-pressed:bg-dark aria-pressed:text-white',
+                                        )}
                                     >
-                                        Ogen
+                                        {t.play.eyes}
                                     </BlockButton>
                                 )}
                                 {!isFree && !isWon && (
@@ -453,8 +466,9 @@ export default function Play({ puzzle: dailyPuzzle, player }: Props) {
                                         icon={
                                             <Lightbulb className="size-5 fill-current" />
                                         }
+                                        className={iconOnly}
                                     >
-                                        Hint
+                                        {t.play.hint}
                                     </BlockButton>
                                 )}
                                 <BlockButton
@@ -463,11 +477,18 @@ export default function Play({ puzzle: dailyPuzzle, player }: Props) {
                                         playSound('restart');
                                         game.reset();
                                     }}
-                                    icon={<RefreshCw className="size-5" />}
+                                    icon={
+                                        isFree && game.free.cleared ? (
+                                            <Undo2 className="size-5" />
+                                        ) : (
+                                            <RefreshCw className="size-5" />
+                                        )
+                                    }
+                                    className={iconOnly}
                                 >
                                     {isFree && game.free.cleared
-                                        ? 'Zet terug'
-                                        : 'Opnieuw'}
+                                        ? t.play.putBack
+                                        : t.play.again}
                                 </BlockButton>
                                 {!isWon && (
                                     <BlockButton
@@ -476,7 +497,7 @@ export default function Play({ puzzle: dailyPuzzle, player }: Props) {
                                         href={player ? show() : create()}
                                         className="px-4 portrait:hidden sideways:px-3"
                                     >
-                                        Familie
+                                        {t.play.family}
                                     </BlockButton>
                                 )}
                             </div>

@@ -9,7 +9,7 @@ return [
     ],
     404 => [
         'title' => 'Diese Seite gibt es nicht',
-        'message' => 'Hattest du einen Link? Schau, ob du ihn ganz übernommen hast.',
+        'message' => 'Hattest du einen Link? Schau, ob du ihn ganz kopiert hast.',
     ],
     419 => [
         'title' => 'Du warst kurz weg',

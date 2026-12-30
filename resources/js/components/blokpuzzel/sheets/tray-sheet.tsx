@@ -12,7 +12,7 @@ import Screen from '@/components/blokpuzzel/screen';
 import { SheetHeading, State } from '@/components/blokpuzzel/sheets/state';
 import Title from '@/components/blokpuzzel/title';
 import { buildPuzzle, FREE_SHAPES } from '@/lib/blokpuzzel/levels';
-import { COLOR_NAMES } from '@/lib/blokpuzzel/palette';
+import { t } from '@/lib/blokpuzzel/language';
 import { rotate, sizeOf } from '@/lib/blokpuzzel/shape';
 import type { Cell, Point, Puzzle } from '@/lib/blokpuzzel/types';
 import { cn } from '@/lib/utils';
@@ -77,7 +77,7 @@ function Placed({
         <PieceButton
             piece={piece}
             size={size}
-            label={`${COLOR_NAMES[piece.color]} blokje`}
+            label={`${t.colors[piece.color]} blokje`}
             data-force={force}
         />
     );
@@ -182,7 +182,7 @@ const loose = (pieces: GamePiece[], size: number, heldIndex?: number) =>
             piece={piece}
             size={size}
             isHeld={index === heldIndex}
-            label={`${COLOR_NAMES[piece.color]} blokje`}
+            label={`${t.colors[piece.color]} blokje`}
         />
     ));
 

@@ -1,21 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { BlockColor } from '@/lib/blokpuzzel/types';
 
-/** The hex values are the tokens in resources/css/app.css. */
-export const COLOR_NAMES: Record<BlockColor, string> = {
-    red: 'Rood',
-    orange: 'Oranje',
-    yellow: 'Geel',
-    green: 'Groen',
-    mint: 'Mint',
-    sky: 'Lichtblauw',
-    blue: 'Blauw',
-    purple: 'Paars',
-    pink: 'Roze',
-    white: 'Wit',
-    navy: 'Donkerblauw',
-};
-
 /** The colors to choose from when you start a family. */
 export const STARTER_COLORS: BlockColor[] = [
     'pink',
