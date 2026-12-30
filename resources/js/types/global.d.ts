@@ -1,3 +1,4 @@
+import type { Locale } from '@/lib/blokpuzzel/language';
 import type { Auth } from '@/types/auth';
 
 declare module 'react' {
@@ -11,6 +12,7 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             auth: Auth;
+            locale: Locale;
             pushPublicKey: string | null;
             sidebarOpen: boolean;
             [key: string]: unknown;

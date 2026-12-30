@@ -1,12 +1,21 @@
-import type { BlockColor, Cell, Figure, Puzzle } from '@/lib/blokpuzzel/types';
+import { t } from '@/lib/blokpuzzel/language';
 import { cellKey } from '@/lib/blokpuzzel/shape';
+import type {
+    BlockColor,
+    Cell,
+    Figure,
+    FigureName,
+    Puzzle,
+} from '@/lib/blokpuzzel/types';
+
+/** Without a name, because that depends on the language. */
+type Drawn = Omit<Figure, keyof FigureName>;
+type Shape = Omit<Puzzle, keyof FigureName>;
 
 /** The fixed puzzles, see Player::FIGURES. */
-const FIGURES: Figure[] = [
+const FIGURES: Drawn[] = [
     {
         id: 'huis',
-        name: 'Huis',
-        fullName: 'het huis',
         theme: 'meadow',
         map: ['..A..', '.AAA.', 'BBBBB', '.CCD.', '.CCD.'],
         colors: ['red', 'yellow', 'blue', 'pink'],
@@ -19,8 +28,6 @@ const FIGURES: Figure[] = [
     },
     {
         id: 'vis',
-        name: 'Vis',
-        fullName: 'de vis',
         theme: 'sea',
         map: ['..AAA...', '.AABBC.D', 'AABBCCDD', '.EEEEC.D', '..EEE...'],
         colors: ['orange', 'yellow', 'red', 'pink', 'purple'],
@@ -30,8 +37,6 @@ const FIGURES: Figure[] = [
     },
     {
         id: 'raket',
-        name: 'Raket',
-        fullName: 'de raket',
         theme: 'night',
         map: [
             '..A..',
@@ -53,8 +58,6 @@ const FIGURES: Figure[] = [
     },
     {
         id: 'boot',
-        name: 'Boot',
-        fullName: 'de boot',
         theme: 'sky',
         map: [
             '...A...',
@@ -75,8 +78,6 @@ const FIGURES: Figure[] = [
     },
     {
         id: 'robot',
-        name: 'Robot',
-        fullName: 'de robot',
         theme: 'sun',
         map: [
             '.AAABB.',
@@ -108,8 +109,6 @@ const FIGURES: Figure[] = [
     },
     {
         id: 'dino',
-        name: 'Dino',
-        fullName: 'de dino',
         theme: 'sunset',
         map: [
             '....AAAA',
@@ -137,7 +136,12 @@ const FIGURES: Figure[] = [
     },
 ];
 
-export function buildPuzzle({ map, colors, ...figure }: Figure): Puzzle {
+function cut<T extends Drawn>({
+    map,
+    colors,
+    ...figure
+}: T): Omit<T, 'map' | 'colors'> &
+    Pick<Puzzle, 'rows' | 'cols' | 'cells' | 'pieces'> {
     const cells: Cell[] = [];
     const byLetter = new Map<string, Cell[]>();
 
@@ -168,7 +172,27 @@ export function buildPuzzle({ map, colors, ...figure }: Figure): Puzzle {
     return { ...figure, rows: map.length, cols: map[0].length, cells, pieces };
 }
 
-export const PUZZLES: Puzzle[] = FIGURES.map(buildPuzzle);
+export const buildPuzzle = (figure: Figure): Puzzle => cut(figure);
+
+/** The texts are not there yet when this file is read, so the names wait until they are asked for. */
+const named = (shape: Shape, nameOf: () => FigureName): Puzzle => ({
+    ...shape,
+    get name() {
+        return nameOf().name;
+    },
+    get fullName() {
+        return nameOf().fullName;
+    },
+});
+
+const freeName = (): FigureName => ({
+    name: t.play.free,
+    fullName: t.play.freeBuilding,
+});
+
+export const PUZZLES: Puzzle[] = FIGURES.map((figure) =>
+    named(cut(figure), () => t.figures[figure.id]),
+);
 
 /** The shapes of free building, as many of each as you like. */
 export const FREE_SHAPES: { color: BlockColor; cells: Cell[] }[] = [
@@ -237,35 +261,40 @@ export const FREE_SHAPES: { color: BlockColor; cells: Cell[] }[] = [
 const FREE_SIZE = 8;
 
 /** An empty field to build whatever you like. */
-export const FREE_PUZZLE: Puzzle = {
-    id: 'vrij',
-    name: 'Vrij',
-    fullName: 'vrij',
-    theme: 'free',
-    rotations: [],
-    eyes: [],
-    mouth: null,
-    rows: FREE_SIZE,
-    cols: FREE_SIZE,
-    pieces: [],
-    cells: Array.from({ length: FREE_SIZE * FREE_SIZE }, (_, index): Cell => [
-        Math.floor(index / FREE_SIZE),
-        index % FREE_SIZE,
-    ]),
-};
+export const FREE_PUZZLE: Puzzle = named(
+    {
+        id: 'vrij',
+        theme: 'free',
+        rotations: [],
+        eyes: [],
+        mouth: null,
+        rows: FREE_SIZE,
+        cols: FREE_SIZE,
+        pieces: [],
+        cells: Array.from(
+            { length: FREE_SIZE * FREE_SIZE },
+            (_, index): Cell => [
+                Math.floor(index / FREE_SIZE),
+                index % FREE_SIZE,
+            ],
+        ),
+    },
+    freeName,
+);
 
 /** The picture of free building in the menu. */
-export const FREE_ICON: Puzzle = buildPuzzle({
-    id: 'icoon',
-    name: 'Vrij',
-    fullName: 'vrij',
-    theme: 'free',
-    map: ['AAB', 'CBB', 'CCD'],
-    colors: ['red', 'yellow', 'blue', 'green'],
-    rotations: [],
-    eyes: [],
-    mouth: null,
-});
+export const FREE_ICON: Puzzle = named(
+    cut({
+        id: 'icoon',
+        theme: 'free',
+        map: ['AAB', 'CBB', 'CCD'],
+        colors: ['red', 'yellow', 'blue', 'green'],
+        rotations: [],
+        eyes: [],
+        mouth: null,
+    }),
+    freeName,
+);
 
 /** A face for anything built freely: eyes on the first wide row, a mouth below. */
 export function faceFor(cells: Cell[]): Pick<Puzzle, 'eyes' | 'mouth'> {

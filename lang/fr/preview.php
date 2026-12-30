@@ -3,8 +3,8 @@
 return [
     'locale' => 'fr_FR',
     'app' => [
-        'title' => 'Blokpuzzel : un nouveau puzzle chaque jour',
-        'description' => 'Chaque jour un nouveau puzzle en blocs. Gratuit à essayer, sans compte.',
+        'title' => "Blokpuzzel\u{00A0}: un nouveau puzzle chaque jour",
+        'description' => 'Chaque jour un nouveau puzzle de blocs. Gratuit à essayer, sans compte.',
         'alt' => 'Un chat en blocs de couleur avec de grands yeux.',
     ],
     'join' => [

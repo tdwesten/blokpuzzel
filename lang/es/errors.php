@@ -1,11 +1,11 @@
 <?php
 
 return [
-    'home' => 'Ir al principio',
+    'home' => 'Ir al inicio',
     403 => [
         'title' => 'Escribe el código otra vez',
         'message' => 'Ya no sabemos cuál es tu familia.',
-        'action' => 'Escribe el código',
+        'action' => 'Escribir el código',
     ],
     404 => [
         'title' => 'Esta página no existe',
@@ -13,7 +13,7 @@ return [
     ],
     419 => [
         'title' => 'Has estado fuera un rato',
-        'message' => 'Vuelve al principio e inténtalo otra vez.',
+        'message' => 'Vuelve al inicio e inténtalo otra vez.',
     ],
     429 => [
         'title' => 'Han sido demasiadas veces',

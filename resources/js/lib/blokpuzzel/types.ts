@@ -26,11 +26,12 @@ export type Cell = [number, number];
 /** x and y, in cells. */
 export type Point = [number, number];
 
+/** "Kat" and "de kat", in the language of the page. */
+export type FigureName = { name: string; fullName: string };
+
 /** A figure cut into pieces: every letter in the map is a piece, a dot is empty. */
-export type Figure = {
+export type Figure = FigureName & {
     id: string;
-    name: string;
-    fullName: string;
     theme: Theme;
     map: string[];
     colors: BlockColor[];

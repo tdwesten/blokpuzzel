@@ -1,4 +1,5 @@
-import { COLOR_NAMES, PAINT_COLORS } from '@/lib/blokpuzzel/palette';
+import { t } from '@/lib/blokpuzzel/language';
+import { PAINT_COLORS } from '@/lib/blokpuzzel/palette';
 import { sizeOf } from '@/lib/blokpuzzel/shape';
 import type { BlockColor, Cell } from '@/lib/blokpuzzel/types';
 import type { ElementSize } from '@/hooks/use-element-size';
@@ -53,14 +54,14 @@ export function Palette({
     return (
         <div
             role="group"
-            aria-label="Kleur"
+            aria-label={t.play.color}
             className="flex w-full flex-none gap-1 portrait:justify-center"
         >
             {PAINT_COLORS.map((color) => (
                 <button
                     key={color}
                     type="button"
-                    aria-label={COLOR_NAMES[color]}
+                    aria-label={t.colors[color]}
                     aria-pressed={color === chosen}
                     onClick={() => onChoose?.(color)}
                     style={{ backgroundColor: `var(--color-block-${color})` }}

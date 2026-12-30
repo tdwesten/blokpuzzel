@@ -3,7 +3,7 @@ import FaceBlock from '@/components/blokpuzzel/face-block';
 import { FaceDrawing } from '@/components/blokpuzzel/face';
 import Name from '@/components/blokpuzzel/name';
 import { PieceShape } from '@/components/blokpuzzel/piece';
-import { COLOR_NAMES } from '@/lib/blokpuzzel/palette';
+import { t } from '@/lib/blokpuzzel/language';
 import type { BlockColor, Card } from '@/lib/blokpuzzel/types';
 
 const choiceVariants = cva(
@@ -45,7 +45,7 @@ export default function ColorChoice({
                 value={color}
                 checked={isChosen}
                 onChange={() => onChoose?.()}
-                aria-label={COLOR_NAMES[color]}
+                aria-label={t.colors[color]}
                 className="absolute inset-0 size-full cursor-pointer opacity-0"
             />
             {look === 'square' ? (
@@ -80,7 +80,7 @@ export function TakenColor({ card }: { card: Card }) {
     return (
         <div
             role="img"
-            aria-label={`${COLOR_NAMES[card.color]}, bezet door ${card.name}`}
+            aria-label={t.colorTaken(t.colors[card.color], card.name)}
             className="flex aspect-[194/96] items-center justify-center gap-2 rounded-[15px] bg-cell px-1 font-bold"
         >
             <FaceBlock color={card.color} size="menu" />

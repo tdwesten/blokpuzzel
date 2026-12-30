@@ -2,15 +2,16 @@ import { router, useForm } from '@inertiajs/react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useId, useState } from 'react';
 import BlockButton from '@/components/blokpuzzel/block-button';
+import Brand from '@/components/blokpuzzel/brand';
 import ColorChoice, { TakenColor } from '@/components/blokpuzzel/color-choice';
 import ConnectionLost from '@/components/blokpuzzel/connection-lost';
 import House, { HOUSE_PLACES, HouseBlock } from '@/components/blokpuzzel/house';
-import Logo from '@/components/blokpuzzel/logo';
 import Screen from '@/components/blokpuzzel/screen';
 import TextField from '@/components/blokpuzzel/text-field';
 import Title from '@/components/blokpuzzel/title';
 import { useConnection } from '@/hooks/use-connection';
-import { COLOR_NAMES, NEWCOMER_COLORS } from '@/lib/blokpuzzel/palette';
+import { t } from '@/lib/blokpuzzel/language';
+import { NEWCOMER_COLORS } from '@/lib/blokpuzzel/palette';
 import { giveGuestProgressTo, guestProgress } from '@/lib/blokpuzzel/progress';
 import type { BlockColor, Card } from '@/lib/blokpuzzel/types';
 import { join } from '@/routes/family';
@@ -42,7 +43,7 @@ export default function Who({ family, members, isFull }: Props) {
         transform,
     } = useForm({ name: '', color: offered[0] });
 
-    const { isLost, watch } = useConnection();
+    const { problem, watch } = useConnection();
     /** Whether that was a tap on somebody in the house. */
     const [isHouseLost, setIsHouseLost] = useState(false);
 
@@ -68,12 +69,12 @@ export default function Who({ family, members, isFull }: Props) {
 
     return (
         <Screen
-            title="Wie ben jij?"
+            title={t.who.title}
             className="flex flex-col gap-6 xl:grid xl:grid-cols-[minmax(0,1fr)_440px] xl:grid-rows-[52px_minmax(0,1fr)] xl:gap-x-16 xl:gap-y-5"
         >
             <div className="flex flex-wrap items-start justify-between gap-3 xl:contents">
                 <div>
-                    <Logo />
+                    <Brand />
                 </div>
                 <BlockButton
                     look="quiet"
@@ -81,20 +82,23 @@ export default function Who({ family, members, isFull }: Props) {
                     className="justify-self-end"
                     icon={<ArrowLeft className="size-5" />}
                 >
-                    Andere code
+                    {t.who.otherCode}
                 </BlockButton>
             </div>
             <section className="flex min-w-0 flex-col">
                 <header>
-                    <Title>Wie ben jij?</Title>
+                    <Title>{t.who.title}</Title>
                     <p className="mt-2">
-                        Je bent bij <b className="font-bold">{family.name}</b>.
-                        Speel je al mee? Tik op je eigen blokje.
+                        {t.who.youAreAt[0]}
+                        <b className="font-bold">{family.name}</b>
+                        {t.who.youAreAt[1]}
                         <br />
-                        Dan ga je verder, ook op een nieuw apparaat.
+                        {t.who.goOn}
                     </p>
                 </header>
-                {isLost && isHouseLost && <ConnectionLost className="mt-4" />}
+                {problem && isHouseLost && (
+                    <ConnectionLost problem={problem} className="mt-4" />
+                )}
                 <div className="mt-10 mb-[7px] w-full max-w-[614px] self-center px-[7px] xl:mt-auto xl:self-start">
                     <House taken={members.length}>
                         {members.map((member, index) => (
@@ -103,7 +107,7 @@ export default function Who({ family, members, isFull }: Props) {
                                 place={HOUSE_PLACES[index]}
                                 color={member.color}
                                 name={member.name}
-                                label={`Ik ben ${member.name}`}
+                                label={t.who.iAm(member.name)}
                                 busy={chosenId === member.id}
                                 disabled={
                                     chosenId !== null && chosenId !== member.id
@@ -116,8 +120,17 @@ export default function Who({ family, members, isFull }: Props) {
                                 isFloating
                                 place={place}
                                 color={data.color}
-                                name={name || 'Jij'}
-                                label={`Jouw blokje: ${name || 'nog zonder naam'}, ${COLOR_NAMES[data.color].toLowerCase()}`}
+                                name={name || t.who.you}
+                                label={
+                                    name
+                                        ? t.who.yourBlock(
+                                              name,
+                                              t.colors[data.color],
+                                          )
+                                        : t.who.yourBlockNoName(
+                                              t.colors[data.color],
+                                          )
+                                }
                             />
                         )}
                     </House>
@@ -127,12 +140,12 @@ export default function Who({ family, members, isFull }: Props) {
             {isFull ? (
                 <section>
                     <h2 className="pt-2.5 text-[32px]/10.5 font-extrabold tracking-title">
-                        Jullie huis is vol
+                        {t.who.full}
                     </h2>
                     <p className="mt-2">
-                        Er passen zes blokjes in.
+                        {t.who.fullHelp[0]}
                         <br />
-                        Tik op je eigen blokje om mee te spelen.
+                        {t.who.fullHelp[1]}
                     </p>
                 </section>
             ) : (
@@ -150,17 +163,15 @@ export default function Who({ family, members, isFull }: Props) {
                     }}
                 >
                     <h2 className="pt-2.5 text-[32px]/10.5 font-extrabold tracking-title">
-                        Ben je nieuw?
+                        {t.who.isNew}
                     </h2>
-                    <p className="mt-2">
-                        Kies een naam en een kleur. Meer hoeft niet.
-                    </p>
+                    <p className="mt-2">{t.who.newHelp}</p>
                     <TextField
                         look="card"
-                        label="Je voornaam of bijnaam"
+                        label={t.who.name}
                         name="name"
                         maxLength={20}
-                        fullHint="Een naam heeft hooguit 20 letters."
+                        fullHint={t.who.nameFull}
                         value={data.name}
                         onValueChange={(value) => {
                             setData('name', value);
@@ -174,9 +185,9 @@ export default function Who({ family, members, isFull }: Props) {
                             id={colorLabel}
                             className="mb-2 flex justify-between leading-6 font-bold"
                         >
-                            Kies een vrije kleur{' '}
+                            {t.who.color}{' '}
                             <span className="font-medium">
-                                {hasColor && COLOR_NAMES[data.color]}
+                                {hasColor && t.colors[data.color]}
                             </span>
                         </h3>
                         <div
@@ -218,18 +229,21 @@ export default function Who({ family, members, isFull }: Props) {
                                     )
                                 }
                             >
-                                Laat andere kleuren zien
+                                {t.who.otherColors}
                             </BlockButton>
                         )}
                     </div>
                     <footer className="mt-auto pt-6 pb-[5px]">
                         <p className="mb-4 text-base/5.5">
-                            Je familie ziet alleen je naam en je toren.
+                            {t.who.privacy[0]}
                             <br />
-                            Geen e-mail, geen wachtwoord.
+                            {t.who.privacy[1]}
                         </p>
-                        {isLost && !isHouseLost && (
-                            <ConnectionLost className="mb-4" />
+                        {problem && !isHouseLost && (
+                            <ConnectionLost
+                                problem={problem}
+                                className="mb-4"
+                            />
                         )}
                         <BlockButton
                             type="submit"
@@ -237,7 +251,7 @@ export default function Who({ family, members, isFull }: Props) {
                             busy={processing}
                             iconAfter={<ArrowRight className="size-6" />}
                         >
-                            Doe mee
+                            {t.who.submit}
                         </BlockButton>
                     </footer>
                 </form>

@@ -111,7 +111,7 @@ class LanguageTest extends TestCase
         $this->withCookie('blokpuzzel_player', (string) $player->id);
 
         $this->post(route('family.players.add'), ['name' => 'laura'])
-            ->assertSessionHasErrors(['name' => 'Bei euch gibt es schon laura. Häng einen Buchstaben an, zum Beispiel laura J.']);
+            ->assertSessionHasErrors(['name' => 'Bei euch heißt schon jemand laura. Häng einen Buchstaben an, zum Beispiel laura J.']);
 
         foreach (['nl' => 'di', 'en' => 'Tu', 'fr' => 'ma', 'es' => 'ma', 'de' => 'Di'] as $locale => $label) {
             $this->withHeader('Accept-Language', $locale)->get(route('family.show'))->assertInertia(fn (Assert $page) => $page

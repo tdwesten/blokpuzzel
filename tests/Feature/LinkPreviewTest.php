@@ -32,7 +32,7 @@ class LinkPreviewTest extends TestCase
         $this->assertStringNotContainsString('Jensen', $content);
     }
 
-    #[TestWith(['en', 'en_GB', 'Join in with Blokpuzzel'])]
+    #[TestWith(['en', 'en_GB', 'Join us on Blokpuzzel'])]
     #[TestWith(['de', 'de_DE', 'Mach mit bei Blokpuzzel'])]
     public function test_the_preview_follows_the_language_and_falls_back_to_the_dutch_picture(string $locale, string $ogLocale, string $title): void
     {

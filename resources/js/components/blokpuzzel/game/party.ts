@@ -29,6 +29,7 @@ const SNIPPETS: [number, number, number, number][] = [
 export type Room = {
     aside: number;
     above: number;
+    below: number;
     /** The left top of the area that something else is on. */
     corner: [number, number];
 };
@@ -45,15 +46,16 @@ const DIRECTIONS = 24;
 export const partyEdge = (area: { width: number; height: number }): number =>
     Math.min(EDGE, Math.min(area.width, area.height) / 9);
 
-/** Does a figure in the middle of its area lie over the corner that is taken? */
-export const coversCorner = (
+/** Does a figure lie over the corner that is taken? */
+const coversCorner = (
     { rows, cols, cells }: Puzzle,
     cell: number,
     area: { width: number; height: number },
     corner: [number, number],
+    shift: number,
 ): boolean => {
     const left = (area.width - cols * cell) / 2 - BED * cell;
-    const top = (area.height - rows * cell) / 2 - BED * cell;
+    const top = (area.height - rows * cell) / 2 + shift - BED * cell;
 
     return cells.some(
         ([row, column]) =>
@@ -62,24 +64,46 @@ export const coversCorner = (
 };
 
 /**
+ * How far a figure moves down from the middle of its area to stay clear of the corner that is taken.
+ * Nothing when it is too big for that.
+ */
+export function shiftBelow(
+    corner: [number, number],
+    puzzle: Puzzle,
+    cell: number,
+    area: { width: number; height: number },
+    edge: number,
+): number | null {
+    const farthest = Math.max(0, (area.height - puzzle.rows * cell) / 2 - edge);
+
+    for (let shift = 0; shift <= farthest; shift++) {
+        if (!coversCorner(puzzle, cell, area, corner, shift)) {
+            return shift;
+        }
+    }
+
+    return null;
+}
+
+/**
  * Confetti around a finished figure of any shape. Every snippet has its own place, and moves to the
  * closest free one when the figure is there, another snippet is, or the room ends.
  */
 export function snippetsFor(
     { rows, cols, cells, pieces }: Puzzle,
     cell: number,
-    { aside, above, corner }: Room,
+    { aside, above, below, corner }: Room,
 ): Snippet[] {
     const width = cols * cell;
     const height = rows * cell;
-    const scale = Math.min(1, Math.min(aside, above) / EDGE);
+    const scale = Math.min(1, Math.min(aside, above, below) / EDGE);
     const placed: { x: number; y: number; reach: number }[] = [];
 
     const isFree = (x: number, y: number, reach: number) =>
         x >= reach - aside &&
         x <= width + aside - reach &&
         y >= reach - above &&
-        y <= height + above - reach &&
+        y <= height + below - reach &&
         (x >= corner[0] - aside + reach || y >= corner[1] - above + reach) &&
         cells.every(
             ([row, column]) =>

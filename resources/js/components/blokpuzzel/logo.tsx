@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { Eye } from '@/components/blokpuzzel/face';
+import { t } from '@/lib/blokpuzzel/language';
 import { whenOffline } from '@/lib/blokpuzzel/offline';
 import type { Point } from '@/lib/blokpuzzel/types';
 import { cn } from '@/lib/utils';
@@ -13,7 +14,7 @@ const eye = {
     isFollowing: true,
 };
 
-function Mark({ isCompact = false }: { isCompact?: boolean }) {
+function Mark() {
     return (
         <>
             <svg
@@ -48,10 +49,7 @@ function Mark({ isCompact = false }: { isCompact?: boolean }) {
                 <Eye {...eye} x={60} y={39} />
                 <Eye {...eye} x={70} y={106} />
             </svg>
-            <span
-                aria-hidden="true"
-                className={cn(isCompact && 'max-[430px]:portrait:hidden')}
-            >
+            <span aria-hidden="true">
                 Blok
                 <br />
                 puzzel
@@ -61,17 +59,10 @@ function Mark({ isCompact = false }: { isCompact?: boolean }) {
 }
 
 const looks =
-    'flex w-max items-center gap-2 text-xl/5 font-extrabold tracking-title';
+    'flex w-max items-center gap-2 text-left text-xl/5 font-extrabold tracking-title';
 
 /** The logo leads to the first screen, except on that screen itself. */
-export default function Logo({
-    isHome = false,
-    isCompact = false,
-}: {
-    isHome?: boolean;
-    /** Only the B on a narrow phone, where buttons need the room. */
-    isCompact?: boolean;
-}) {
+export default function Logo({ isHome = false }: { isHome?: boolean }) {
     return isHome ? (
         <div className={looks} role="img" aria-label="Blokpuzzel">
             <Mark />
@@ -80,10 +71,10 @@ export default function Logo({
         <Link
             href={home()}
             onNetworkError={whenOffline(home.url())}
-            aria-label="Blokpuzzel, naar het begin"
+            aria-label={t.brand.toStart}
             className={cn(looks, 'rounded-lg focused:focus-line')}
         >
-            <Mark isCompact={isCompact} />
+            <Mark />
         </Link>
     );
 }

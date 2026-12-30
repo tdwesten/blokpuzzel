@@ -2,15 +2,16 @@ import { useForm, usePoll } from '@inertiajs/react';
 import { ArrowRight, Check, Link } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import BlockButton from '@/components/blokpuzzel/block-button';
+import Brand from '@/components/blokpuzzel/brand';
 import { FamilyCode } from '@/components/blokpuzzel/code-word';
 import ConnectionLost from '@/components/blokpuzzel/connection-lost';
 import House, { HOUSE_PLACES, HouseGuest } from '@/components/blokpuzzel/house';
-import Logo from '@/components/blokpuzzel/logo';
 import Screen from '@/components/blokpuzzel/screen';
 import TextField from '@/components/blokpuzzel/text-field';
 import Title from '@/components/blokpuzzel/title';
 import { useClipboard } from '@/hooks/use-clipboard';
 import { useConnection } from '@/hooks/use-connection';
+import { t } from '@/lib/blokpuzzel/language';
 import { playSound } from '@/lib/blokpuzzel/sounds';
 import { listNames } from '@/lib/blokpuzzel/text';
 import type { Card } from '@/lib/blokpuzzel/types';
@@ -59,12 +60,12 @@ function CopyLink({ link }: { link: string }) {
                 }
             >
                 <span role="status">
-                    {result === 'copied' ? 'Gekopieerd' : 'Kopieer link'}
+                    {result === 'copied' ? t.code.copied : t.code.copy}
                 </span>
             </BlockButton>
             {result === 'failed' && (
                 <p role="alert" className="order-1 text-base/5.5 sm:col-span-2">
-                    Kopiëren lukt hier niet. Dit is de link:{' '}
+                    {t.code.copyFailed}{' '}
                     <span className="break-all select-all">{link}</span>
                 </p>
             )}
@@ -83,7 +84,7 @@ export default function ShareCode({
     const [known] = useState(() => members.map(({ id }) => id));
     const { data, setData, errors, clearErrors, processing, submit, reset } =
         useForm({ name: '' });
-    const { isLost, watch } = useConnection();
+    const { problem, watch } = useConnection();
     const isFull = members.length >= maxPlayers;
     const newcomers = members.filter(({ id }) => !known.includes(id));
 
@@ -97,24 +98,22 @@ export default function ShareCode({
 
     const noteFor = ({ id }: Card) => {
         if (id === player.id) {
-            return 'jij';
+            return t.code.you;
         }
 
-        return playersHere.includes(id) ? 'speelt hier' : undefined;
+        return playersHere.includes(id) ? t.code.playsHere : undefined;
     };
-
-    const message = `Doe je mee met Blokpuzzel? Elke dag bouwen we allemaal dezelfde puzzel. ${link}`;
 
     return (
         <Screen
-            title="Jullie code"
+            title={t.code.title}
             className="flex flex-col gap-8 xl:relative xl:grid xl:grid-cols-[minmax(0,1fr)_440px] xl:gap-x-16"
         >
             <div className="xl:absolute xl:top-8 xl:left-8">
-                <Logo />
+                <Brand />
             </div>
             <section
-                aria-label="Wie er in de familie zit"
+                aria-label={t.code.members}
                 className="flex min-w-0 flex-col items-center justify-center gap-7 max-xl:order-1"
             >
                 <House taken={members.length} className="max-w-[624px]">
@@ -130,23 +129,19 @@ export default function ShareCode({
                     ))}
                 </House>
                 <p className="text-center">
-                    {isFull
-                        ? 'Jullie huis is vol. Er passen zes blokjes in.'
-                        : 'Vult iemand de code in, dan valt zijn blokje op zijn plek.'}
+                    {isFull ? t.code.full : t.code.fallsIn}
                 </p>
                 <p role="status" className="sr-only">
                     {newcomers.length > 0 &&
-                        `${listNames(newcomers)} ${newcomers.length === 1 ? 'doet' : 'doen'} mee.`}
+                        t.code.joined(listNames(newcomers), newcomers.length)}
                 </p>
             </section>
 
             <section className="flex min-h-0 flex-col">
                 <header>
-                    <Title>Jullie code</Title>
+                    <Title>{t.code.title}</Title>
                     <p className="mt-2">
-                        {isFull
-                            ? 'Met deze code speel je verder op een ander apparaat.'
-                            : 'Geef hem door. Wie hem invult, doet mee.'}
+                        {isFull ? t.code.otherDevice : t.code.passOn}
                     </p>
                 </header>
                 <div className="mt-7">
@@ -156,16 +151,13 @@ export default function ShareCode({
                     <CopyLink link={link} />
                     <BlockButton
                         look="soft"
-                        href={`https://wa.me/?text=${encodeURIComponent(message)}`}
+                        href={`https://wa.me/?text=${encodeURIComponent(t.code.message(link))}`}
                         className="px-2"
                     >
-                        Stuur via WhatsApp
+                        {t.code.whatsApp}
                     </BlockButton>
                 </div>
-                <p className="mt-5 text-base/5.5">
-                    Wie de code heeft, ziet jullie namen en torens en kan
-                    meespelen. Deel hem alleen met familie.
-                </p>
+                <p className="mt-5 text-base/5.5">{t.code.privacy}</p>
                 {!isFull && (
                     <form
                         className="mt-7"
@@ -182,11 +174,11 @@ export default function ShareCode({
                     >
                         <TextField
                             look="card"
-                            label="Speelt er nog iemand op dit apparaat?"
-                            placeholder="Voornaam"
+                            label={t.code.addHere}
+                            placeholder={t.code.firstName}
                             name="name"
                             maxLength={20}
-                            fullHint="Een naam heeft hooguit 20 letters."
+                            fullHint={t.code.nameFull}
                             value={data.name}
                             onValueChange={(name) => {
                                 setData('name', name);
@@ -201,17 +193,20 @@ export default function ShareCode({
                                     busy={processing}
                                     className="w-30 flex-none px-2 sm:w-34"
                                 >
-                                    Voeg toe
+                                    {t.code.add}
                                 </BlockButton>
                             }
                         />
-                        {isLost && <ConnectionLost className="mt-3" />}
+                        {problem && (
+                            <ConnectionLost
+                                problem={problem}
+                                className="mt-3"
+                            />
+                        )}
                     </form>
                 )}
                 <footer className="mt-auto pt-8 pb-[5px]">
-                    <p className="mb-4 text-base/5.5">
-                        De code staat altijd op jullie familiescherm.
-                    </p>
+                    <p className="mb-4 text-base/5.5">{t.code.always}</p>
                     <BlockButton
                         look="soft"
                         size="xl"
@@ -219,7 +214,7 @@ export default function ShareCode({
                         className="h-auto min-h-16 max-w-full py-1 whitespace-normal"
                         iconAfter={<ArrowRight className="size-6" />}
                     >
-                        Naar {family.name}
+                        {t.code.toFamily(family.name)}
                     </BlockButton>
                 </footer>
             </section>

@@ -2,15 +2,16 @@ import { Link, useForm } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 import { useState } from 'react';
 import BlockButton from '@/components/blokpuzzel/block-button';
+import Brand from '@/components/blokpuzzel/brand';
 import ColorChoice from '@/components/blokpuzzel/color-choice';
 import ConnectionLost from '@/components/blokpuzzel/connection-lost';
 import Figure, { BedShape, Drawing } from '@/components/blokpuzzel/figure';
-import Logo from '@/components/blokpuzzel/logo';
 import Screen from '@/components/blokpuzzel/screen';
 import TextField from '@/components/blokpuzzel/text-field';
 import Title from '@/components/blokpuzzel/title';
 import InputError from '@/components/input-error';
 import { useConnection } from '@/hooks/use-connection';
+import { t } from '@/lib/blokpuzzel/language';
 import { PUZZLES } from '@/lib/blokpuzzel/levels';
 import { STARTER_COLORS } from '@/lib/blokpuzzel/palette';
 import { giveGuestProgressTo, guestProgress } from '@/lib/blokpuzzel/progress';
@@ -20,20 +21,10 @@ import { join, store } from '@/routes/family';
 
 function builtText(figures: number, hasSolvedToday: boolean): [string, string] {
     if (figures > 0) {
-        return [
-            `Je hebt al ${figures} ${figures === 1 ? 'figuur' : 'figuren'} gebouwd`,
-            figures === 1
-                ? 'Dat neem je mee naar je familie.'
-                : 'Die neem je mee naar je familie.',
-        ];
+        return t.create.built(figures);
     }
 
-    return hasSolvedToday
-        ? [
-              'De puzzel van vandaag is al af',
-              'Die is meteen het eerste blokje van je toren.',
-          ]
-        : ['Hier komen jouw figuren', 'Wat je bouwt, blijft staan.'];
+    return hasSolvedToday ? t.create.builtToday : t.create.builtNothing;
 }
 
 export default function CreateFamily() {
@@ -51,28 +42,28 @@ export default function CreateFamily() {
         family_name: '',
         color: STARTER_COLORS[0],
     });
-    const { isLost, watch } = useConnection();
+    const { problem, watch } = useConnection();
     const [count, explanation] = builtText(figures.length, solved_today);
 
     transform((data) => ({ ...data, ...guestProgress() }));
 
     return (
         <Screen
-            title="Begin je familie"
+            title={t.create.title}
             className="flex flex-col gap-8 xl:grid xl:grid-cols-[minmax(0,1fr)_376px] xl:gap-x-12"
         >
             <section
-                aria-label="Jouw figuren"
+                aria-label={t.create.figures}
                 className="contents min-w-0 xl:flex xl:flex-col"
             >
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <Logo />
+                    <Brand />
                     <BlockButton
                         look="quiet"
                         href={play()}
                         icon={<ArrowLeft className="size-5" />}
                     >
-                        Terug naar de puzzel
+                        {t.create.back}
                     </BlockButton>
                 </div>
                 <div className="order-1 grid flex-1 grid-cols-3 content-center gap-y-8 [--cell-size:min(28px,calc((100vw-48px)/24))] xl:order-none">
@@ -93,13 +84,13 @@ export default function CreateFamily() {
                                     {isDone ? (
                                         <Figure
                                             puzzle={puzzle}
-                                            label={`${puzzle.name}, af`}
+                                            label={t.figureDone(puzzle)}
                                             className="size-full"
                                         />
                                     ) : (
                                         <Drawing
                                             puzzle={puzzle}
-                                            label={`${puzzle.name}, nog niet af`}
+                                            label={t.figureNotDone(puzzle)}
                                             className="size-full"
                                         >
                                             <BedShape
@@ -124,11 +115,8 @@ export default function CreateFamily() {
 
             <section className="flex flex-col">
                 <header>
-                    <Title>Begin je familie</Title>
-                    <p className="mt-2 text-pretty">
-                        Geen e-mail en geen wachtwoord. Alleen een voornaam en
-                        een naam voor je familie.
-                    </p>
+                    <Title>{t.create.title}</Title>
+                    <p className="mt-2 text-pretty">{t.create.intro}</p>
                 </header>
                 <form
                     className="mt-7 flex flex-col gap-6"
@@ -143,10 +131,10 @@ export default function CreateFamily() {
                     }}
                 >
                     <TextField
-                        label="Hoe heet jij?"
+                        label={t.create.name}
                         name="name"
                         maxLength={20}
-                        fullHint="Een naam heeft hooguit 20 letters."
+                        fullHint={t.create.nameFull}
                         value={data.name}
                         onValueChange={(name) => {
                             setData('name', name);
@@ -155,10 +143,10 @@ export default function CreateFamily() {
                         error={errors.name}
                     />
                     <TextField
-                        label="Hoe heet jullie familie?"
+                        label={t.create.familyName}
                         name="family_name"
                         maxLength={30}
-                        fullHint="Een familienaam heeft hooguit 30 letters."
+                        fullHint={t.create.familyNameFull}
                         value={data.family_name}
                         onValueChange={(name) => {
                             setData('family_name', name);
@@ -168,7 +156,7 @@ export default function CreateFamily() {
                     />
                     <fieldset>
                         <legend className="mb-3.5 text-base/5 font-bold">
-                            Kies je blokje
+                            {t.create.block}
                         </legend>
                         <div className="grid grid-cols-5 gap-x-3 gap-y-4">
                             {STARTER_COLORS.map((color) => (
@@ -189,23 +177,23 @@ export default function CreateFamily() {
                             className="mt-3 text-base/5.5 text-white dark:text-white"
                         />
                     </fieldset>
-                    {isLost && <ConnectionLost />}
+                    {problem && <ConnectionLost problem={problem} />}
                     <BlockButton
                         type="submit"
                         size="lg"
-                        busy={processing && 'Code maken'}
+                        busy={processing && t.create.busy}
                         className="mt-3 w-full"
                     >
-                        Maak familiecode
+                        {t.create.submit}
                     </BlockButton>
                 </form>
                 <p className="mt-auto pt-6 xl:pt-4">
-                    Al een code?{' '}
+                    {t.create.haveCode}{' '}
                     <Link
                         href={join()}
                         className="rounded-sm font-bold underline decoration-2 underline-offset-3 focused:focus-line"
                     >
-                        Vul hem in
+                        {t.create.fillIn}
                     </Link>
                 </p>
             </section>

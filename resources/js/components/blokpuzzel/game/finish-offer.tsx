@@ -2,14 +2,15 @@ import { ArrowRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import BlockButton from '@/components/blokpuzzel/block-button';
 import Tower from '@/components/blokpuzzel/tower';
+import { t } from '@/lib/blokpuzzel/language';
 import type { BlockColor, Player } from '@/lib/blokpuzzel/types';
 import { cn } from '@/lib/utils';
 import { create, show } from '@/routes/family';
 
-const EXAMPLES: { name: string; color: BlockColor; blocks: number }[] = [
-    { name: 'oma', color: 'white', blocks: 3 },
-    { name: 'jij', color: 'yellow', blocks: 2 },
-    { name: 'papa', color: 'orange', blocks: 1 },
+const EXAMPLES: { color: BlockColor; blocks: number }[] = [
+    { color: 'white', blocks: 3 },
+    { color: 'yellow', blocks: 2 },
+    { color: 'orange', blocks: 1 },
 ];
 
 type Props = {
@@ -23,7 +24,7 @@ type Props = {
 export default function FinishOffer({ player, isFresh, children }: Props) {
     return (
         <section
-            aria-label="Samen spelen of doorspelen"
+            aria-label={t.finish.label}
             className={cn(
                 'relative z-1 flex flex-1 flex-col justify-end pb-[5px] portrait:col-[1/-1] portrait:row-start-5',
                 isFresh && 'motion-safe:animate-after',
@@ -35,9 +36,9 @@ export default function FinishOffer({ player, isFresh, children }: Props) {
                         className="flex flex-none gap-2 portrait:hidden"
                         aria-hidden="true"
                     >
-                        {EXAMPLES.map(({ name, color, blocks }, index) => (
+                        {EXAMPLES.map(({ color, blocks }, index) => (
                             <div
-                                key={name}
+                                key={color}
                                 className="text-center text-sm/4 font-bold"
                             >
                                 <Tower
@@ -47,22 +48,20 @@ export default function FinishOffer({ player, isFresh, children }: Props) {
                                     height={4}
                                     hasCrown={index === 0}
                                 />
-                                <span className="mt-2 block">{name}</span>
+                                <span className="mt-2 block">
+                                    {t.finish.examples[index]}
+                                </span>
                             </div>
                         ))}
                     </div>
                 )}
                 <div>
                     <h2 className="text-2xl/7 font-extrabold">
-                        {player
-                            ? 'Je toren is gegroeid!'
-                            : 'Wie bouwt de hoogste toren?'}
+                        {player ? t.finish.grown : t.finish.whoIsHighest}
                     </h2>
                     {/* On a small phone the figure needs the room. */}
                     <p className="mt-2 text-base/5.5 [@media(orientation:portrait)_and_(max-height:700px)]:hidden">
-                        {player
-                            ? 'Kijk hoe hoog hij nu is.'
-                            : 'Elke dag een nieuwe puzzel, voor je hele familie dezelfde. Is hij af, dan groeit je toren.'}
+                        {player ? t.finish.seeHowHigh : t.finish.explanation}
                     </p>
                 </div>
             </div>
@@ -72,7 +71,7 @@ export default function FinishOffer({ player, isFresh, children }: Props) {
                 className="w-full sideways:h-11"
                 iconAfter={<ArrowRight className="size-5" />}
             >
-                {player ? 'Bekijk de torens' : 'Speel met je familie'}
+                {player ? t.finish.seeTowers : t.finish.withFamily}
             </BlockButton>
             <p
                 className={cn(
@@ -80,7 +79,7 @@ export default function FinishOffer({ player, isFresh, children }: Props) {
                     player && 'invisible h-0',
                 )}
             >
-                Geen e-mail of wachtwoord nodig.
+                {t.finish.noDetails}
             </p>
             {children}
         </section>

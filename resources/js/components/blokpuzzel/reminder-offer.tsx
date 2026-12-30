@@ -1,5 +1,7 @@
 import { Bell, BellRing, Download } from 'lucide-react';
+import { useState } from 'react';
 import BlockButton from '@/components/blokpuzzel/block-button';
+import { t } from '@/lib/blokpuzzel/language';
 import {
     install,
     toggleReminders,
@@ -7,41 +9,62 @@ import {
 } from '@/lib/blokpuzzel/reminders';
 import { cn } from '@/lib/utils';
 
-const PROBLEMS = {
-    blocked:
-        'Je browser houdt meldingen tegen. Zet ze aan bij de instellingen van deze site.',
-    failed: 'Het lukte niet. Probeer het nog eens.',
-};
+/** Next to the logo on a phone a text hangs below the button. */
+const panel =
+    'narrow:absolute narrow:top-full narrow:right-0 narrow:mt-3 narrow:w-64 narrow:rounded-2xl narrow:bg-slot narrow:p-4 narrow:text-sm/4.5';
 
 /** A notification for every new puzzle, and the app on this device. Shows only what is possible here. */
 export default function ReminderOffer({
     className,
     buttonClassName,
     iconClassName = 'size-5',
+    isShort = false,
 }: {
     className?: string;
     buttonClassName?: string;
     iconClassName?: string;
+    /** One word on a phone held upright, where it is next to the logo. */
+    isShort?: boolean;
 }) {
     const { support, isOn, isBusy, problem, canInstall } = useReminders();
+    const [isExplained, setIsExplained] = useState(false);
 
     if (support === 'none' && !canInstall) {
         return null;
     }
 
     const Icon = isOn ? BellRing : Bell;
+    const icon = <Icon className={cn('flex-none', iconClassName)} />;
     const button = cn(
         'h-auto min-h-[47px] py-1 text-base/5 whitespace-normal',
         buttonClassName,
     );
 
     return (
-        <section aria-label="Seintjes" className={className}>
+        <section aria-label={t.reminder.label} className={className}>
             {support === 'homeScreenFirst' && (
-                <p>
-                    Zet Blokpuzzel op je beginscherm: tik op Deel en dan op Zet
-                    op beginscherm.
-                </p>
+                <>
+                    {isShort && (
+                        <BlockButton
+                            look="quiet"
+                            size="sm"
+                            aria-expanded={isExplained}
+                            onClick={() => setIsExplained(!isExplained)}
+                            icon={icon}
+                            className={cn(button, 'hidden narrow:inline-flex')}
+                        >
+                            {t.reminder.short}
+                        </BlockButton>
+                    )}
+                    <p
+                        className={cn(
+                            isShort && panel,
+                            isShort && !isExplained && 'narrow:hidden',
+                        )}
+                    >
+                        {t.reminder.homeScreen}
+                    </p>
+                </>
             )}
             {support === 'yes' && (
                 <BlockButton
@@ -49,14 +72,20 @@ export default function ReminderOffer({
                     size="sm"
                     busy={isBusy}
                     onClick={() => void toggleReminders()}
-                    icon={<Icon className={cn('flex-none', iconClassName)} />}
+                    icon={icon}
                     className={button}
                 >
-                    <span role="status">
-                        {isOn
-                            ? 'Seintje staat aan'
-                            : 'Seintje bij een nieuwe puzzel'}
+                    <span
+                        role="status"
+                        className={cn(isShort && !isOn && 'narrow:hidden')}
+                    >
+                        {isOn ? t.reminder.on : t.reminder.offer}
                     </span>
+                    {isShort && !isOn && (
+                        <span className="hidden narrow:inline">
+                            {t.reminder.short}
+                        </span>
+                    )}
                 </BlockButton>
             )}
             {canInstall && (
@@ -69,10 +98,16 @@ export default function ReminderOffer({
                     }
                     className={cn(button, isOn && 'order-first')}
                 >
-                    Installeer Blokpuzzel
+                    {t.reminder.install}
                 </BlockButton>
             )}
-            {problem && <p role="alert">{PROBLEMS[problem]}</p>}
+            {problem && (
+                <p role="alert" className={cn(isShort && panel)}>
+                    {problem === 'blocked'
+                        ? t.reminder.blocked
+                        : t.problems.failed}
+                </p>
+            )}
         </section>
     );
 }

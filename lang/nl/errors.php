@@ -16,7 +16,7 @@ return [
         'message' => 'Ga terug naar het begin en probeer het nog eens.',
     ],
     429 => [
-        'title' => 'Dat ging te vaak',
+        'title' => 'Dat was te vaak',
         'message' => 'Probeer het later nog eens.',
     ],
     500 => [

@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/react';
 import { useSyncExternalStore } from 'react';
+import { localeNow } from '@/lib/blokpuzzel/language';
 import { dateOfToday } from '@/lib/blokpuzzel/progress';
 import { destroy, store } from '@/routes/push';
 
@@ -16,7 +17,7 @@ type Reminders = {
 };
 
 const WISH = 'blokpuzzel:seintje';
-/** What the server heard last: for which player, at which address, on which day. */
+/** What the server heard last: for which player, at which address, on which day, in which language. */
 const SENT = 'blokpuzzel:seintje-verstuurd';
 
 let reminders: Reminders = {
@@ -133,7 +134,12 @@ async function subscribe(key: string): Promise<PushSubscription> {
 }
 
 async function send(subscription: PushSubscription): Promise<void> {
-    const sent = [playerId ?? 'gast', dateOfToday(), subscription.endpoint];
+    const sent = [
+        playerId ?? 'gast',
+        dateOfToday(),
+        localeNow(),
+        subscription.endpoint,
+    ];
 
     if (recall(SENT) !== sent.join(' ')) {
         await tellServer(store(), subscription.toJSON());

@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import { useEffect } from 'react';
 import type { CSSProperties } from 'react';
 import BlockButton from '@/components/blokpuzzel/block-button';
+import Brand from '@/components/blokpuzzel/brand';
 import { FamilyCode } from '@/components/blokpuzzel/code-word';
 import FaceBlock from '@/components/blokpuzzel/face-block';
 import FamilyParty, {
@@ -10,7 +11,6 @@ import FamilyParty, {
 import Figure, { BoardShape, Drawing } from '@/components/blokpuzzel/figure';
 import { DAILY } from '@/components/blokpuzzel/game/use-game';
 import { CalendarIcon, TowersIcon } from '@/components/blokpuzzel/icons';
-import Logo from '@/components/blokpuzzel/logo';
 import Name from '@/components/blokpuzzel/name';
 import RailTile from '@/components/blokpuzzel/rail-tile';
 import ReminderOffer from '@/components/blokpuzzel/reminder-offer';
@@ -20,11 +20,13 @@ import Tower from '@/components/blokpuzzel/tower';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useNewDay } from '@/hooks/use-new-day';
 import { useSyncProgress } from '@/hooks/use-sync-progress';
+import { t } from '@/lib/blokpuzzel/language';
 import { buildPuzzle } from '@/lib/blokpuzzel/levels';
 import { useProgress } from '@/lib/blokpuzzel/progress';
 import { playSound } from '@/lib/blokpuzzel/sounds';
-import { capitalize, countBlocks, listNames } from '@/lib/blokpuzzel/text';
+import { listNames } from '@/lib/blokpuzzel/text';
 import type { Card, DailyPuzzle, Puzzle } from '@/lib/blokpuzzel/types';
+import { cn } from '@/lib/utils';
 import { play } from '@/routes';
 import { code, show, who } from '@/routes/family';
 
@@ -49,19 +51,19 @@ type Props = {
 function Menu({ player, day }: { player: Card; day: number }) {
     return (
         <nav
-            aria-label="Menu"
+            aria-label={t.show.menu}
             className="flex justify-between gap-2 xl:mt-8 xl:flex-1 xl:flex-col xl:justify-start"
         >
             <RailTile
                 href={play()}
-                aria-label="Spelen, terug naar het spel"
-                label="Spelen"
+                aria-label={t.show.playLabel}
+                label={t.show.play}
                 icon={<CalendarIcon day={day} className="size-12" />}
             />
             <RailTile
                 href={show()}
                 current="page"
-                label="Familie"
+                label={t.show.family}
                 icon={<TowersIcon className="size-12" />}
             />
             <ReminderOffer
@@ -71,7 +73,7 @@ function Menu({ player, day }: { player: Card; day: number }) {
             />
             <RailTile
                 href={who()}
-                aria-label={`Jij bent ${player.name}, wissel van speler`}
+                aria-label={t.show.switchPlayer(player.name)}
                 label={
                     <Name width={92} sizes={[14, 12]}>
                         {player.name}
@@ -154,21 +156,21 @@ export default function ShowFamily({
     const ownDays = members.find(({ isYou }) => isYou)?.days ?? [];
     const isAlone = members.length === 1;
 
+    const tomorrow = isAlone ? t.show.tomorrowAlone : t.show.tomorrowAll;
+
     const explanation = ((): [string, string] => {
         if (hasParty) {
             return [
-                'De week is klaar.',
+                t.show.weekDone,
                 isAlone
-                    ? 'Kijk eens hoe hoog je toren is!'
-                    : `${listNames(winners)} ${winners.length === 1 ? 'heeft' : 'hebben'} de hoogste toren!`,
+                    ? t.show.lookHowHigh
+                    : t.show.highest(listNames(winners), winners.length),
             ];
         }
 
         return [
-            'Elke puzzel van de dag is een blokje.',
-            isAlone
-                ? 'Hoe hoog is je toren op zondag?'
-                : 'Wie heeft zondag de hoogste toren?',
+            t.show.everyPuzzle,
+            isAlone ? t.show.yoursOnSunday : t.show.whoOnSunday,
         ];
     })();
 
@@ -178,13 +180,19 @@ export default function ShowFamily({
             className="flex flex-col gap-6 xl:grid xl:grid-cols-[96px_minmax(0,1fr)_376px] xl:gap-x-8"
         >
             <div className="flex flex-col gap-4 xl:gap-0">
-                <Logo />
+                <Brand />
                 <Menu player={player} day={today.day} />
             </div>
 
             <section
-                aria-label="Torens van deze week"
-                className="relative flex min-w-0 items-end justify-around [--place:min(88px,calc((100vw-32px)/(var(--count)*1.25)))] max-xl:order-1 xl:justify-between xl:px-4 xl:[--place:clamp(56px,calc((100dvh-184px)/7),88px)]"
+                aria-label={t.show.towers}
+                className={cn(
+                    'relative flex min-w-0 items-end justify-around [--place:min(88px,calc((100vw-32px)/(var(--count)*1.25)))] max-xl:order-1 xl:justify-between xl:px-4 xl:pt-[70px]',
+                    // Below the buttons next to the logo, with a crown as well.
+                    hasParty
+                        ? 'xl:[--place:clamp(56px,calc((100dvh-254px)/7.7),88px)]'
+                        : 'xl:[--place:clamp(56px,calc((100dvh-254px)/7),88px)]',
+                )}
                 style={{ '--count': members.length } as CSSProperties}
             >
                 {hasParty && (
@@ -202,8 +210,10 @@ export default function ShowFamily({
                     return (
                         <article
                             key={id}
-                            aria-label={`${isWinner ? 'Eerste: ' : ''}${name}, ${count > 0 ? countBlocks(count) : 'nog geen blokjes'}`}
-                            className="relative flex w-[calc(var(--place)*1.1364)] flex-col items-center"
+                            aria-label={(isWinner
+                                ? t.show.firstTower
+                                : t.show.tower)(name, count)}
+                            className="relative flex w-[calc(var(--place)*1.1364)] flex-col items-center xl:w-25"
                         >
                             <Tower
                                 color={color}
@@ -260,7 +270,7 @@ export default function ShowFamily({
                             href={code()}
                             className="sm:ml-auto max-xl:sm:ml-4"
                         >
-                            Deel code
+                            {t.show.shareCode}
                         </BlockButton>
                     </div>
                 </header>
@@ -276,7 +286,7 @@ export default function ShowFamily({
                             )}
                         />
                         <section
-                            aria-label="Morgen"
+                            aria-label={t.show.tomorrow}
                             className="mt-6 flex items-center gap-4 pt-2"
                         >
                             <CalendarIcon
@@ -284,32 +294,29 @@ export default function ShowFamily({
                                 className="-ml-[3px] size-16 flex-none"
                             />
                             <p>
-                                {isAlone
-                                    ? 'Morgen begin je'
-                                    : 'Morgen begint iedereen'}
+                                {tomorrow[0]}
                                 <br />
-                                weer op 0, met een nieuwe puzzel.
+                                {tomorrow[1]}
                             </p>
                         </section>
                     </div>
                 ) : (
                     <section
-                        aria-label="Puzzel van vandaag"
+                        aria-label={t.show.daily}
                         className="flex flex-1 flex-col justify-end pt-6"
                     >
                         <TodaysFigure puzzle={puzzle} isDone={solvedToday} />
                         <h2 className="mt-5 text-2xl/7.5 font-extrabold">
                             {solvedToday
-                                ? `Goed gebouwd, ${player.name}!`
-                                : `${player.name}, bouw je mee?`}
+                                ? t.show.wellBuilt(player.name)
+                                : t.show.joinIn(player.name)}
                         </h2>
                         <p className="mt-1">
-                            {solvedToday &&
-                                'Morgen staat er een nieuwe puzzel klaar.'}
+                            {solvedToday && t.show.newTomorrow}
                             {!solvedToday &&
                                 (ownDays.length === 0
-                                    ? `${capitalize(puzzle.fullName)} is je eerste blokje van deze week.`
-                                    : `Met ${puzzle.fullName} groeit je toren.`)}
+                                    ? t.show.firstBlock(puzzle.fullName)
+                                    : t.show.growsWith(puzzle.fullName))}
                         </p>
                         <div className="mt-6 pb-[5px]">
                             <BlockButton
@@ -326,8 +333,8 @@ export default function ShowFamily({
                                 iconAfter={<ArrowRight className="size-6" />}
                             >
                                 {solvedToday
-                                    ? 'Speel verder'
-                                    : `Bouw ${puzzle.fullName}`}
+                                    ? t.show.goOn
+                                    : t.show.build(puzzle.fullName)}
                             </BlockButton>
                         </div>
                     </section>

@@ -41,7 +41,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 if (app()->isLocal()) {
     // The components in all their states, next to the design. Not part of the app.
-    Route::inertia('onderdelen/{sheet}', 'components')->whereIn('sheet', ['velden', 'knoppen', 'keuzeblokjes', 'bak'])->name('components');
+    Route::inertia('onderdelen/{sheet}', 'components')->whereIn('sheet', ['velden', 'knoppen', 'keuzeblokjes', 'bak', 'taalkeuze'])->name('components');
 }
 
 require __DIR__.'/settings.php';

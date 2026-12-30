@@ -63,7 +63,7 @@
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
         {{-- As an app on the home screen. With credentials, because a preview can be behind a login. --}}
-        <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+        <link rel="manifest" href="/{{ app()->isLocale('nl') ? 'manifest' : 'manifest.'.app()->getLocale() }}.webmanifest" crossorigin="use-credentials">
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-title" content="Blokpuzzel">
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">

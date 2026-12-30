@@ -101,6 +101,50 @@
         <p>Zodra je weer verbinding hebt, kun je verder bouwen.</p>
         <a href="">Probeer het nog eens</a>
         <script>
+            // The language the app had last, or else that of the browser. The page itself is Dutch.
+            const TEXTS = {
+                en: [
+                    'No internet',
+                    'You can carry on building as soon as you are connected again.',
+                    'Try again',
+                ],
+                fr: [
+                    'Pas d’internet',
+                    'Tu pourras continuer à construire dès que la connexion reviendra.',
+                    'Réessayer',
+                ],
+                es: [
+                    'Sin internet',
+                    'Podrás seguir construyendo cuando vuelva la conexión.',
+                    'Probar otra vez',
+                ],
+                de: [
+                    'Kein Internet',
+                    'Sobald du wieder verbunden bist, kannst du weiterbauen.',
+                    'Noch mal versuchen',
+                ],
+            };
+            const last = /(?:^|; )blokpuzzel_shown_language=([a-z]{2})/.exec(
+                document.cookie,
+            )?.[1];
+            const locale =
+                [
+                    last,
+                    ...navigator.languages.map((language) =>
+                        language.slice(0, 2),
+                    ),
+                ].find((name) => name === 'nl' || name in TEXTS) ?? 'en';
+
+            if (locale !== 'nl') {
+                const [title, text, retry] = TEXTS[locale];
+
+                document.documentElement.lang = locale;
+                document.title = `${title} - Blokpuzzel`;
+                document.querySelector('h1').textContent = title;
+                document.querySelector('p').textContent = text;
+                document.querySelector('a').textContent = retry;
+            }
+
             window.addEventListener('online', () => location.reload());
         </script>
     </body>

@@ -44,7 +44,7 @@ export function DayBlock({
             )}
         >
             {day && (
-                <span className="absolute inset-0 grid place-items-center text-[.2727em] font-extrabold">
+                <span className="absolute inset-0 grid place-items-center text-[length:min(24px,.3077em)] font-extrabold">
                     {day}
                 </span>
             )}
@@ -115,7 +115,7 @@ export default function Tower({
                         return (
                             <Place key={index}>
                                 <div className="relative grid size-[.9091em] place-items-center rounded-(--hollow) border-3 border-dashed border-board-ink">
-                                    <span className="text-[.2727em] font-extrabold">
+                                    <span className="text-[length:min(24px,.3077em)] font-extrabold">
                                         {waitingFor}
                                     </span>
                                 </div>

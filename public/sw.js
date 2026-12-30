@@ -2,9 +2,32 @@
  * Notifications, and something friendly to see without internet.
  * Only the hashed files of the build are kept: pages and answers of the app hold family names.
  */
-const CACHE = 'blokpuzzel-1';
+const CACHE = 'blokpuzzel-2';
 const OFFLINE = '/offline.html';
 const MOST_FILES = 150;
+
+/** For a push without a text of its own. */
+const TITLES = {
+    nl: 'De puzzel van vandaag staat klaar',
+    en: 'Today’s puzzle is ready',
+    fr: 'Le puzzle du jour est prêt',
+    es: 'Ya está el puzle de hoy',
+    de: 'Das Puzzle von heute ist da',
+};
+
+/** The language the app had last, or else that of the browser. */
+async function localeHere() {
+    const last = await self.cookieStore
+        ?.get('blokpuzzel_shown_language')
+        .catch(() => null);
+
+    return (
+        [
+            last?.value,
+            ...self.navigator.languages.map((language) => language.slice(0, 2)),
+        ].find((locale) => locale in TITLES) ?? 'en'
+    );
+}
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
@@ -88,17 +111,21 @@ self.addEventListener('push', (event) => {
     }
 
     event.waitUntil(
-        self.registration.showNotification(
-            message.title ?? 'De puzzel van vandaag staat klaar',
-            {
-                body: message.body ?? '',
-                tag: message.tag,
-                lang: 'nl',
-                icon: '/icons/192.png',
-                badge: '/icons/badge.png',
-                data: { url: message.url ?? '/spelen' },
-            },
-        ),
+        (async () => {
+            const locale = message.lang ?? (await localeHere());
+
+            await self.registration.showNotification(
+                message.title ?? TITLES[locale] ?? TITLES.en,
+                {
+                    body: message.body ?? '',
+                    tag: message.tag,
+                    lang: locale,
+                    icon: '/icons/192.png',
+                    badge: '/icons/badge.png',
+                    data: { url: message.url ?? '/spelen' },
+                },
+            );
+        })(),
     );
 });
 
