@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\SetLocale;
 use App\Models\DailyPuzzle;
 use App\Models\Family;
 use App\Puzzles\FigureNames;
@@ -45,6 +46,33 @@ class LanguageTest extends TestCase
         $response->assertInertia(fn (Assert $page) => $page->where('locale', $locale));
         $response->assertSee("<html lang=\"{$locale}\"", false);
         $this->assertContains('Accept-Language', $response->baseResponse->getVary());
+    }
+
+    public function test_a_chosen_language_wins_from_the_browser(): void
+    {
+        $this->withHeader('Accept-Language', 'en');
+
+        $this->from(route('family.join'))->post(route('language'), ['locale' => 'fr'])
+            ->assertRedirect('/familie/meedoen')
+            ->assertPlainCookie(SetLocale::COOKIE, 'fr');
+
+        $this->withUnencryptedCookie(SetLocale::COOKIE, 'fr')->get(route('home'))
+            ->assertInertia(fn (Assert $page) => $page->where('locale', 'fr'));
+        $this->get('/bestaat-niet')->assertNotFound()->assertSee(e(__('errors.404.title', [], 'fr')), false);
+    }
+
+    public function test_only_the_five_languages_can_be_chosen(): void
+    {
+        $this->post(route('language'), ['locale' => 'it'])->assertSessionHasErrors('locale');
+        $this->post(route('language'), ['locale' => ['nl']])->assertSessionHasErrors('locale');
+
+        $this->withHeader('Accept-Language', 'de')->withUnencryptedCookie(SetLocale::COOKIE, 'it')->get(route('home'))
+            ->assertInertia(fn (Assert $page) => $page->where('locale', 'de'));
+    }
+
+    public function test_choosing_a_language_never_leads_to_another_site(): void
+    {
+        $this->from('https://elders.example/pad')->post(route('language'), ['locale' => 'de'])->assertRedirect('/pad');
     }
 
     #[TestWith(['nl'])]

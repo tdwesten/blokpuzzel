@@ -3,6 +3,7 @@
 use App\Http\Controllers\Families\FamilyController;
 use App\Http\Controllers\Families\JoinController;
 use App\Http\Controllers\Families\PlayerController;
+use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\PlayController;
 use App\Http\Controllers\PushSubscriptionController;
 use Illuminate\Support\Facades\Route;
@@ -10,6 +11,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [PlayController::class, 'home'])->name('home');
 Route::get('spelen', [PlayController::class, 'show'])->name('play');
 Route::post('spelen/af', [PlayController::class, 'store'])->name('play.finished');
+Route::post('taal', LanguageController::class)->name('language');
 
 // Each limit has its own prefix: without one, all throttled routes share a counter per address.
 Route::middleware('throttle:30,1,push')->group(function () {

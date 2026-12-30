@@ -19,7 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // For every request, so also the error page of an address without a route.
         $middleware->prepend(SetLocale::class);
 
-        $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
+        $middleware->encryptCookies(except: ['appearance', 'sidebar_state', SetLocale::COOKIE]);
 
         $middleware->web(append: [
             HandleAppearance::class,
