@@ -53,6 +53,7 @@ class NotifyPuzzleTest extends TestCase
             'body' => 'Bouw jij de kat?',
             'url' => '/spelen',
             'tag' => 'dag-2026-12-29',
+            'lang' => 'nl',
         ], $this->sent[0]['payload']);
         $this->assertSame(16 * 3600, $this->sent[0]['ttl']);
 

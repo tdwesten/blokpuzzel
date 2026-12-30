@@ -93,6 +93,7 @@ class NotifyPuzzleCommand extends Command
             'body' => __('push.body', ['puzzle' => $puzzle->namesIn($locale)['fullName']], $locale),
             'url' => route('play', absolute: false),
             'tag' => $puzzle->gameId(),
+            'lang' => $locale,
         ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
     }
 }
